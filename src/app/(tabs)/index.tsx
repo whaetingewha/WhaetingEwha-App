@@ -1,22 +1,20 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { View, type LayoutChangeEvent } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useGetBadges } from "@/apis/badges";
-import { useGetClickerToday, usePostClicks } from "@/apis/clicker";
+import { useGetClickerToday } from "@/apis/clicker";
 import BadgeSheetContent from "@/components/home/BadgeSheetContent";
 import BadgeSummary from "@/components/home/BadgeSummary";
 import ClickerMessage from "@/components/home/ClickerMessage";
 import ClickerStage from "@/components/home/ClickerStage";
 import TodayTitle from "@/components/home/TodayTitle";
 import { useBadgeAchievedDialog } from "@/hooks/useBadgeAchievedDialog";
+import { useClickBatcher } from "@/hooks/useClickBatcher";
 import { useModal } from "@/hooks/useModal";
 import { useNow } from "@/hooks/useNow";
 import { useBottomSheetStore } from "@/stores/overlayStores";
 import { formatRemaining } from "@/utils/date";
-
-// 마지막 탭 뒤로 이만큼 아무 탭이 없으면 모인 탭을 한 번에 보낸다.
-const SEND_DELAY = 2000;
 
 /*
  * 반응형 배치
@@ -47,7 +45,6 @@ function Gap({ grow }: { grow: number }) {
 export default function HomeScreen() {
   const { data: today } = useGetClickerToday();
   const { data: badges } = useGetBadges();
-  const { mutate: postClicks } = usePostClicks();
   const sheet = useModal(useBottomSheetStore);
   const now = useNow();
   const { top } = useSafeAreaInsets();
@@ -67,27 +64,9 @@ export default function HomeScreen() {
     );
   };
 
-  // 콤보 = 아직 안 보낸 내 탭 수. 꽃잎에는 넣지 않고, 보내서 성공한 뒤에 서버 지수로 반영된다.
-  const [combo, setCombo] = useState(0);
-  const pending = useRef(0);
-  const sendTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-
-  const send = () => {
-    const count = pending.current;
-    pending.current = 0;
-    setCombo(0);
-    // 성공하면 usePostClicks가 오늘 지수 캐시를 바꾸고 뱃지를 다시 불러온다. 실패하면 전역 토스트.
-    if (count > 0) postClicks({ count });
-  };
-
-  const handleTap = () => {
-    pending.current += 1;
-    setCombo(pending.current);
-    clearTimeout(sendTimer.current);
-    sendTimer.current = setTimeout(send, SEND_DELAY);
-  };
-
-  useEffect(() => () => clearTimeout(sendTimer.current), []);
+  // 콤보 = 이번에 연달아 누른 탭 수. 꽃잎에는 넣지 않고, 보내서 성공한 뒤에 서버 지수로 반영된다.
+  // 모아 보내기·실패 시 합치기는 useClickBatcher가 맡는다.
+  const { combo, tap } = useClickBatcher();
 
   const openBadgeSheet = () =>
     sheet.open({ title: "나의 뱃지", content: <BadgeSheetContent /> });
@@ -142,7 +121,7 @@ export default function HomeScreen() {
                 bloomed={bloomed}
                 size={clickerSize}
                 combo={combo}
-                onTap={handleTap}
+                onTap={tap}
               />
             </View>
             <Gap grow={GAP.bottom} />

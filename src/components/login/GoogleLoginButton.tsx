@@ -13,6 +13,8 @@ const GOOGLE = {
 
 type GoogleLoginButtonProps = {
   onPress?: () => void;
+  /** 로그인 요청 중에는 다시 누르지 못하게 막는다. */
+  disabled?: boolean;
 };
 
 /**
@@ -22,11 +24,16 @@ type GoogleLoginButtonProps = {
  *
  * 지금은 목업 로그인이라 실제 Google 로그인을 하지 않는다. 누르면 onPress만 부른다.
  */
-export default function GoogleLoginButton({ onPress }: GoogleLoginButtonProps) {
+export default function GoogleLoginButton({
+  onPress,
+  disabled = false,
+}: GoogleLoginButtonProps) {
   return (
     <Pressable
       onPress={onPress}
+      disabled={disabled}
       accessibilityRole="button"
+      accessibilityState={{ disabled }}
       accessibilityLabel="Google 계정으로 로그인"
       style={({ pressed }) => [
         styles.button,
