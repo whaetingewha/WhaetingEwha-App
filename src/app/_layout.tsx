@@ -10,11 +10,15 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 import { queryClient } from "@/apis/queryClient";
 import OverlayHost from "@/components/overlay/OverlayHost";
+import { setupNotifications } from "@/notifications/setup";
 import { useAuthStore } from "@/stores/authStore";
 
 // 폰트가 준비될 때까지 스플래시 화면을 유지한다.
 // (폰트 없이 먼저 그려졌다가 글꼴이 바뀌어 화면이 깜빡이는 것을 막기 위해)
 SplashScreen.preventAutoHideAsync();
+
+// 알림 표시 방식과 Android 알림 채널 (권한을 묻기 전에 채널이 있어야 한다)
+setupNotifications();
 
 export default function RootLayout() {
   // 굵기마다 이름을 따로 둔다. Android는 같은 이름에 fontWeight만 바꾸면

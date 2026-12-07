@@ -1,5 +1,7 @@
 import { Text, useWindowDimensions, View } from "react-native";
 
+import { useRequestNotificationPermission } from "@/apis/notificationPermission";
+import { usePatchSettings } from "@/apis/settings";
 import Mascot from "@/components/home/Mascot";
 import GoogleLoginButton from "@/components/login/GoogleLoginButton";
 import LoginDecoration from "@/components/login/LoginDecoration";
@@ -21,7 +23,8 @@ const GROUND = { width: 220, height: 30, top: 163, color: palette.mint[100] };
 /**
  * 로그인 (Figma: Login - 기본, Login - 알림 권한 다이얼로그)
  * 목업 로그인이다. Google 버튼을 누르면 알림 권한 다이얼로그를 띄우고,
- * 다이얼로그에서 어느 버튼을 눌러도 로그인 상태로 바꾼다 → _layout.tsx가 홈으로 보낸다.
+ * "알림 받기"는 OS 권한 팝업을 띄우고 결과대로 알림 설정을 저장한다. "다음에"는 알림을 끈다.
+ * 어느 버튼이든 끝나면 로그인 상태로 바꾼다 → _layout.tsx가 홈으로 보낸다.
  *
  * 위쪽(브랜드·벗)은 위에서, 아래쪽(버튼·안내)은 아래에서 붙이고 가운데는 비워 둔다.
  * 그래서 작은 화면에서도 서로 겹치지 않는다.
@@ -31,15 +34,32 @@ export default function LoginScreen() {
   const scale = height / FRAME_HEIGHT;
   const login = useAuthStore((s) => s.login);
   const dialog = useModal(useDialogStore);
+  const requestPermission = useRequestNotificationPermission();
+  const patchSettings = usePatchSettings();
+
+  // "알림 받기": OS 권한 팝업 → 허용하면 알림 켬, 거절하면 끔 → 홈
+  // 팝업이 실패해도 로그인은 이어 간다.
+  const allowNotifications = () => {
+    requestPermission.mutate(undefined, {
+      onSuccess: ({ granted }) =>
+        patchSettings.mutate({ notificationEnabled: granted }),
+      onSettled: () => login(),
+    });
+  };
+
+  // "다음에": 거절과 같이 알림을 끈다. 나중에 설정에서 켤 수 있다.
+  const skipNotifications = () => {
+    patchSettings.mutate({ notificationEnabled: false });
+    login();
+  };
 
   const handleLogin = () => {
     // 알림 권한 다이얼로그: 로그인 직후 1회, 바깥 탭·뒤로가기로는 닫히지 않는다.
-    // 실제 OS 권한 요청은 4-2에서 "알림 받기"에 붙인다. 시각(8시)도 그때 설정 값과 연결한다.
     dialog.open({
       title: "응원 알림을 받아볼까요?",
       description: "매일 아침 8시, 이화인의 응원을\n알림으로 전해드려요",
-      primary: { label: "알림 받기", onPress: login },
-      secondary: { label: "다음에", onPress: login },
+      primary: { label: "알림 받기", onPress: allowNotifications },
+      secondary: { label: "다음에", onPress: skipNotifications },
       dismissOnBackdrop: false,
     });
   };
