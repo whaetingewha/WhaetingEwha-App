@@ -32,3 +32,22 @@ export function formatMessageTime(
     ? time.format("MM.DD. HH:mm")
     : time.format("YYYY.MM.DD. HH:mm");
 }
+
+/**
+ * 알림 시각("HH:mm", 24시간)을 문구용으로 바꾼다. 받은 응원 빈 화면 "매일 아침 8시에 도착해요"에 쓴다.
+ * - 5~11시 "아침", 12~17시 "오후", 18~21시 "저녁", 그 외 "밤"
+ * - 분이 있으면 붙인다: "08:30" → "아침 8시 30분"
+ */
+export function formatNotificationTime(time: string): string {
+  const [hour, minute] = time.split(":").map(Number);
+  const period =
+    hour >= 5 && hour < 12
+      ? "아침"
+      : hour >= 12 && hour < 18
+        ? "오후"
+        : hour >= 18 && hour < 22
+          ? "저녁"
+          : "밤";
+  const hour12 = hour % 12 === 0 ? 12 : hour % 12;
+  return minute ? `${period} ${hour12}시 ${minute}분` : `${period} ${hour12}시`;
+}

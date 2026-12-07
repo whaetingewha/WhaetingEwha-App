@@ -17,6 +17,8 @@ type ReactionChipProps = { className?: string } & (
       type: "add";
       /** 칩의 화면 위치를 같이 넘긴다. 반응 고르기 팝오버를 칩 바로 아래에 띄우기 위해서다. */
       onPress: (anchor: LayoutRectangle) => void;
+      /** 반응 고르기 팝오버가 열려 있는 동안 눌린 색(진한 회색)으로 둔다. */
+      active?: boolean;
     }
   | {
       /** 내가 단 반응. 다시 누르면 취소한다. */
@@ -54,7 +56,8 @@ export default function ReactionChip(props: ReactionChipProps) {
         hitSlop={HIT_SLOP}
         accessibilityRole="button"
         accessibilityLabel="반응 달기"
-        className={`${CHIP_CLASS} bg-muted active:bg-action-disabled ${className}`}
+        accessibilityState={{ expanded: props.active ?? false }}
+        className={`${CHIP_CLASS} ${props.active ? "bg-action-disabled" : "bg-muted"} active:bg-action-disabled ${className}`}
       >
         <PlusIcon size={16} color={colors.icon.default} />
       </Pressable>
