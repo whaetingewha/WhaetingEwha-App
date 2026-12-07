@@ -2,6 +2,7 @@ import { Tabs, type BottomTabBarProps } from "expo-router/js-tabs";
 
 import TabBar, { type TabBarActiveTab } from "@/components/navigation/TabBar";
 import { useKeyboardVisible } from "@/hooks/useKeyboardVisible";
+import { useNotificationTap } from "@/notifications/useNotificationTap";
 
 // 라우트(파일) 이름 ↔ Figma 탭 이름. 파일 이름은 expo-router 규칙(index = 첫 화면)을 따른다.
 const ROUTE_TO_TAB: Record<string, TabBarActiveTab> = {
@@ -42,6 +43,9 @@ function AppTabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
 }
 
 export default function TabsLayout() {
+  // 알림을 누르면 받은 응원으로 이동 (로그인한 뒤에만 그려지는 곳이라 여기서 부른다)
+  useNotificationTap();
+
   return (
     <Tabs
       tabBar={(props) => <AppTabBar {...props} />}

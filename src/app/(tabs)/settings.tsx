@@ -13,6 +13,7 @@ import TextButton from "@/components/button/TextButton";
 import Loading from "@/components/message/Loading";
 import SettingRow from "@/components/SettingRow";
 import { useModal } from "@/hooks/useModal";
+import { scheduleTestCheer } from "@/notifications/testCheer";
 import { useBottomSheetStore, useDialogStore } from "@/stores/overlayStores";
 
 /**
@@ -27,7 +28,8 @@ import { useBottomSheetStore, useDialogStore } from "@/stores/overlayStores";
  * "알림 권한이 꺼져 있어요 / 설정에서 켜기"가 보인다. 토글을 눌러도 OS 설정으로 보낸다
  * (권한이 없으면 앱이 알림을 켤 수 없어서).
  *
- * 실제 알림 예약·테스트 알림은 4-2에서 붙인다.
+ * 테스트 알림 받기: 5초 뒤 로컬 알림을 띄운다(src/notifications/testCheer.ts).
+ * 켬/끔·시각은 값만 저장한다. 매일 알림은 나중에 서버 푸시가 이 값을 보고 보낸다.
  */
 export default function SettingsScreen() {
   const { top } = useSafeAreaInsets();
@@ -154,8 +156,14 @@ function NotificationSection() {
         label="테스트 알림 받기"
         sub="5초 뒤에 알림이 와요"
         actionLabel="보내기"
-        // TODO(4-2): 5초 뒤 로컬 알림 예약
-        onPress={() => {}}
+        // 권한이 없으면 알림을 띄울 수 없어서 토글처럼 OS 설정으로 보낸다.
+        onPress={() => {
+          if (!granted) {
+            Linking.openSettings();
+            return;
+          }
+          scheduleTestCheer();
+        }}
       />
     </Section>
   );

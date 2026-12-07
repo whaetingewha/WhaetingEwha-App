@@ -11,11 +11,15 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { queryClient } from "@/apis/queryClient";
 import { useRestoreSession } from "@/apis/session";
 import OverlayHost from "@/components/overlay/OverlayHost";
+import { setupNotifications } from "@/notifications/setup";
 import { useAuthStore } from "@/stores/authStore";
 
 // 폰트와 저장된 로그인 토큰이 준비될 때까지 스플래시 화면을 유지한다.
 // (폰트 없이 먼저 그려졌다가 글꼴이 바뀌거나, 로그인 화면이 잠깐 보였다가 홈으로 바뀌는 깜빡임을 막기 위해)
 SplashScreen.preventAutoHideAsync();
+
+// 알림 표시 방식과 Android 알림 채널 (권한을 묻기 전에 채널이 있어야 한다)
+setupNotifications();
 
 /**
  * QueryClientProvider: 서버 데이터(쿼리 훅) 캐시. 실패하면 공통 토스트를 띄운다(src/apis/queryClient.ts).
