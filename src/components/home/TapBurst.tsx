@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
-import Svg, { Path, Text as SvgText } from "react-native-svg";
+import Svg, { Path } from "react-native-svg";
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -10,6 +10,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 
+import OutlinedText from "@/components/OutlinedText";
 import { colors, duration, easing, fontFamily, spring } from "@/styles/theme";
 
 const WIDTH = 80;
@@ -19,6 +20,9 @@ const STAMP_CENTER = { x: 40, y: 36 };
 // 숫자는 도장 밖으로 넘쳐도 그대로 보이게 넉넉한 폭에 그린다.
 const NUMBER_BOX = { width: 240, height: 40 };
 const FONT_SIZE = 20;
+const LINE_HEIGHT = 24;
+// coral 테두리: 밑판을 대각선으로 1.5px씩 비켜 깔고 번짐 2.5 (예전 SVG stroke 5 ≒ 바깥 2.5px)
+const OUTLINE = { offset: 1.5, blur: 2.5 };
 const STAMP = colors.bg.highlight; // coral/400
 
 // Figma tapBurst 모양 그대로 (기운 도장 1 + 반짝이 2)
@@ -42,7 +46,7 @@ type TapBurstProps = {
 /**
  * 탭 콤보 숫자 (Figma: tapBurst, 80×72)
  * 기운 coral 도장 위에 흰 숫자. 숫자가 커져 도장 밖으로 넘쳐도 자르지 않고,
- * 흰 바탕에서도 보이도록 숫자에 같은 coral 테두리를 두른다.
+ * 흰 바탕에서도 보이도록 숫자에 같은 coral 테두리를 두른다(OutlinedText, SVG 글자 안 씀).
  * 위치(꽃 오른쪽 위)는 쓰는 쪽이 정한다. 터치는 받지 않는다.
  */
 export default function TapBurst({ count }: TapBurstProps) {
@@ -114,38 +118,27 @@ export default function TapBurst({ count }: TapBurstProps) {
           top: STAMP_CENTER.y - NUMBER_BOX.height / 2,
           width: NUMBER_BOX.width,
           height: NUMBER_BOX.height,
+          justifyContent: "center",
           transform: [{ rotate: "10deg" }],
         }}
       >
-        <Svg width={NUMBER_BOX.width} height={NUMBER_BOX.height}>
-          {/* 1) coral 테두리를 먼저 굵게 그리고 */}
-          <SvgText
-            x={NUMBER_BOX.width / 2}
-            y={NUMBER_BOX.height / 2 + FONT_SIZE * 0.36}
-            textAnchor="middle"
-            fontFamily={fontFamily.bold}
-            fontSize={FONT_SIZE}
-            letterSpacing={-0.2}
-            fill={STAMP}
-            stroke={STAMP}
-            strokeWidth={5}
-            strokeLinejoin="round"
-          >
-            {shownCount}
-          </SvgText>
-          {/* 2) 그 위에 흰 숫자를 얹는다. */}
-          <SvgText
-            x={NUMBER_BOX.width / 2}
-            y={NUMBER_BOX.height / 2 + FONT_SIZE * 0.36}
-            textAnchor="middle"
-            fontFamily={fontFamily.bold}
-            fontSize={FONT_SIZE}
-            letterSpacing={-0.2}
-            fill={colors.text.inverse}
-          >
-            {shownCount}
-          </SvgText>
-        </Svg>
+        <OutlinedText
+          color={colors.text.inverse}
+          outlineColor={STAMP}
+          outlineOffset={OUTLINE.offset}
+          outlineBlur={OUTLINE.blur}
+          style={{
+            width: NUMBER_BOX.width,
+            textAlign: "center",
+            fontFamily: fontFamily.bold,
+            fontSize: FONT_SIZE,
+            lineHeight: LINE_HEIGHT,
+            letterSpacing: -0.2,
+            includeFontPadding: false,
+          }}
+        >
+          {shownCount}
+        </OutlinedText>
       </View>
     </Animated.View>
   );

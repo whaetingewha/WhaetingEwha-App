@@ -15,6 +15,7 @@ import PearBlossomClicker, {
   currentPetalIndex,
   getPetalPoint,
 } from "@/components/home/PearBlossomClicker";
+import OutlinedText from "@/components/OutlinedText";
 import TapBurst from "@/components/home/TapBurst";
 import WanderingMascot from "@/components/home/WanderingMascot";
 import { colors, duration, easing } from "@/styles/theme";
@@ -27,15 +28,6 @@ const BURST_POSITION = { x: 170, y: 44 };
 const COUNT_T = 0.65;
 // 흰 테두리(그림자)가 잘리지 않게 글자(약 64×16)보다 넉넉한 상자에 그린다.
 const COUNT_BOX = { width: 120, height: 24 };
-// 흰 테두리: 흰 글자를 대각선 네 방향으로 1px씩 비켜 깔고, 각각 흰 그림자(번짐 2)를 준다.
-// textShadow는 글자당 그림자 하나라 한 겹으로는 옅어서, 겹쳐 깔아 테두리처럼 진하게 만든다.
-const HALO_OFFSETS = [
-  [-1, -1],
-  [1, -1],
-  [-1, 1],
-  [1, 1],
-] as const;
-const HALO_RADIUS = 2;
 // 쪼꼬미 벗
 const MAX_MASCOTS = 10;
 const MASCOT_SIZE = 24;
@@ -128,52 +120,6 @@ type PetalCountProps = {
   size: number;
 };
 
-/**
- * 꽃잎 숫자 글자 한 벌. 지금 숫자만 굵게(captionStrong), " / 1886"은 보통 굵기(caption). 쉼표 없이 쓴다.
- * - 상자 폭을 고정하고 가운데 정렬(textAlign)·한 줄로 둔다. Android에서 글자 폭을 좁게 재서
- *   뒷부분이 다음 줄로 넘어가 사라지는 일을 막는다.
- * - halo면 같은 글자를 흰색 + 흰 그림자로 그려 테두리 밑판으로 쓴다(화면 읽기에서는 숨김).
- */
-function CountText({
-  score,
-  goal,
-  halo,
-}: {
-  score: number;
-  goal: number;
-  halo?: { x: number; y: number };
-}) {
-  const white = colors.bg.default;
-  return (
-    <Text
-      numberOfLines={1}
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-      className="text-captionStrong"
-      style={[
-        {
-          position: "absolute",
-          left: 0,
-          top: (COUNT_BOX.height - 16) / 2,
-          width: COUNT_BOX.width,
-          textAlign: "center",
-          color: colors.text.primary,
-        },
-        halo && {
-          color: white,
-          textShadowColor: white,
-          textShadowRadius: HALO_RADIUS,
-          textShadowOffset: { width: 0, height: 0 },
-          transform: [{ translateX: halo.x }, { translateY: halo.y }],
-        },
-      ]}
-    >
-      {score}
-      <Text className="text-caption"> / {goal}</Text>
-    </Text>
-  );
-}
-
 /** 꽃잎 숫자. 지금 차는 꽃잎 위에 놓이고, 흰 테두리를 둘러 쪼꼬미와 겹쳐도 읽힌다. */
 const PetalCount = memo(function PetalCount({
   score,
@@ -214,21 +160,21 @@ const PetalCount = memo(function PetalCount({
           top: 0,
           width: COUNT_BOX.width,
           height: COUNT_BOX.height,
+          justifyContent: "center",
         },
         style,
       ]}
     >
-      {/* 1) 흰 밑판 네 장을 먼저 깔고 */}
-      {HALO_OFFSETS.map(([x, y]) => (
-        <CountText
-          key={`${x},${y}`}
-          score={score}
-          goal={goal}
-          halo={{ x, y }}
-        />
-      ))}
-      {/* 2) 그 위에 글자를 얹는다. */}
-      <CountText score={score} goal={goal} />
+      {/* 지금 숫자만 굵게(captionStrong), " / 1886"은 보통 굵기(caption). 쉼표 없이 쓴다. */}
+      <OutlinedText
+        color={colors.text.primary}
+        outlineColor={colors.bg.default}
+        className="text-captionStrong"
+        style={{ width: COUNT_BOX.width, textAlign: "center" }}
+      >
+        {score}
+        <Text className="text-caption"> / {goal}</Text>
+      </OutlinedText>
     </Animated.View>
   );
 });
