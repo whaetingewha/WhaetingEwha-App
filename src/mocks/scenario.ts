@@ -24,6 +24,13 @@ export const scenario = {
   /** 보낸 응원을 빈 목록으로 (빈 화면 시연) */
   emptySent: false,
 
+  /**
+   * 앱을 켤 때 오늘 지수를 nearBloomScore로 맞춤 (다 핀 화면 시연).
+   * 9430에서 꽃이 다 피니 30번 더 누르면 된다. 다른 벗 클릭(초당 0.1)도 계속 쌓인다.
+   */
+  nearBloom: false,
+  nearBloomScore: 9400,
+
   /** 앱을 켤 때 목 DB를 처음 상태로 되돌림 (저장된 클릭·메시지·반응을 모두 지움) */
   resetOnLaunch: false,
 };

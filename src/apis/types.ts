@@ -44,17 +44,17 @@ export type LoginResponse = {
 
 /** GET /clicker/today, POST /clicker/clicks 응답 */
 export type ClickerToday = {
-  /** 오늘(아침 6시 기준) 모두가 누른 배꽃 수 */
+  /** 오늘(아침 6시 기준) 모두가 누른 배꽃 수. 꽃이 다 피면(petalGoal × 5) 더 오르지 않는다. */
   score: number;
-  /** 꽃이 다 피는 목표. score ÷ goal = 꽃잎 진행도 */
-  goal: number;
+  /** 꽃잎 1장을 채우는 수(1886). 꽃 전체는 이 값 × 꽃잎 5장 = 9430 */
+  petalGoal: number;
   /** 다음 초기화 시각 (다음 아침 6시). "13시간 남음"에 쓴다. */
   resetAt: string;
   /** 지금 누르고 있는 벗 수 (최근 1분). 0이면 문구·쪼꼬미를 숨긴다. */
   activeClickers: number;
   /** 오늘 함께 누른 벗 수. 꽃이 다 피었을 때 "오늘 N명의 벗이 함께 피웠어요" */
   participants: number;
-  /** 오늘 내가 누른 수. "내가 보탠 배꽃 N회" */
+  /** 오늘 내가 누른 수. "내가 보탠 배꽃 N회". 꽃이 다 핀 뒤에 누른 수는 들어가지 않는다. */
   myClicks: number;
 };
 
