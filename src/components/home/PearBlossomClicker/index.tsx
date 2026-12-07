@@ -1,15 +1,7 @@
 import * as Haptics from "expo-haptics";
-import { useEffect, useId } from "react";
+import { memo, useEffect, useId } from "react";
 import { Platform, Pressable, View } from "react-native";
-import Svg, {
-  Defs,
-  FeDropShadow,
-  Filter,
-  G,
-  LinearGradient,
-  RadialGradient,
-  Stop,
-} from "react-native-svg";
+import Svg, { Defs, FeDropShadow, Filter, G } from "react-native-svg";
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -21,12 +13,11 @@ import Animated, {
 import { duration, easing, spring } from "@/styles/theme";
 
 import Center from "./Center";
-import { PETAL_COUNT, VIEWBOX, clamp01 } from "./geometry";
-import Petal from "./Petal";
+import { PETAL_COUNT, SHADOW, SHADOW_PAD, VIEWBOX, clamp01 } from "./geometry";
+import PetalLayer from "./Petal";
 
-// 그림자가 잘리지 않게 SVG를 꽃 바깥으로 이만큼(200 기준) 넓혀 그린다.
-const SHADOW_PAD = 24;
 const PRESSED_SCALE = 0.94;
+const PETAL_INDEXES = Array.from({ length: PETAL_COUNT }, (_, index) => index);
 
 type PearBlossomClickerProps = {
   /** 오늘 진행도 0~1 (오늘 지수 ÷ 목표). 0.5 = 꽃잎 2.5장 */
@@ -45,7 +36,7 @@ type PearBlossomClickerProps = {
  * - 누르면 꽃 전체가 0.94배로 줄었다 돌아오고(150ms), 가볍게 진동한다.
  * - progress가 바뀌면 400ms 동안 통통하게(spring) 새 값까지 찬다.
  */
-export default function PearBlossomClicker({
+function PearBlossomClicker({
   progress,
   onTap,
   size = 200,
@@ -53,12 +44,6 @@ export default function PearBlossomClicker({
 }: PearBlossomClickerProps) {
   // SVG id는 화면 전체에서 겹치면 안 돼서 컴포넌트마다 다른 접두어를 붙인다.
   const idPrefix = `clicker${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
-  const ids = {
-    outer: `${idPrefix}-petal-outer`,
-    inner: `${idPrefix}-petal-inner`,
-    shadow: `${idPrefix}-shadow`,
-  };
-
   // 진행도: 꽃잎 5장이 이 값 하나를 같이 본다.
   const animatedProgress = useSharedValue(clamp01(progress));
   useEffect(() => {
@@ -89,6 +74,18 @@ export default function PearBlossomClicker({
   };
 
   const padPx = (SHADOW_PAD * size) / VIEWBOX;
+  // 가운데(별·꽃술)를 그리는 SVG. 그림자 여백만큼 꽃 바깥으로 넓혀 그린다.
+  const centerSvg = {
+    width: size + padPx * 2,
+    height: size + padPx * 2,
+    viewBox: `${-SHADOW_PAD} ${-SHADOW_PAD} ${VIEWBOX + SHADOW_PAD * 2} ${VIEWBOX + SHADOW_PAD * 2}`,
+  };
+  const centerPosition = {
+    position: "absolute",
+    left: -padPx,
+    top: -padPx,
+  } as const;
+  const shadowFilterId = `${idPrefix}-center-shadow`;
 
   return (
     <Pressable
@@ -103,83 +100,71 @@ export default function PearBlossomClicker({
       }}
       style={{ width: size, height: size }}
     >
-      <Animated.View style={[{ width: size, height: size }, pressStyle]}>
-        <View
-          pointerEvents="none"
-          style={{ position: "absolute", left: -padPx, top: -padPx }}
-        >
-          <Svg
-            width={size + padPx * 2}
-            height={size + padPx * 2}
-            viewBox={`${-SHADOW_PAD} ${-SHADOW_PAD} ${VIEWBOX + SHADOW_PAD * 2} ${VIEWBOX + SHADOW_PAD * 2}`}
-          >
+      {/*
+        쌓는 순서(아래 → 위): 꽃잎 그림자 5장 → 가운데 그림자 → 꽃잎 5장 → 가운데.
+        그림자를 전부 먼저 깔아야 꽃잎끼리, 가운데가 꽃잎에 그림자를 드리우지 않는다(Figma처럼 꽃 전체에 그림자 하나).
+        꽃잎·가운데 SVG는 처음 한 번만 그리고, 꽃잎이 차는 애니메이션은 View 위치만 바꾼다(Petal.tsx).
+      */}
+      <Animated.View
+        pointerEvents="none"
+        style={[{ width: size, height: size }, pressStyle]}
+      >
+        {PETAL_INDEXES.map((index) => (
+          <PetalLayer
+            key={`shadow${index}`}
+            index={index}
+            progress={animatedProgress}
+            size={size}
+            layer="shadow"
+            idPrefix={idPrefix}
+          />
+        ))}
+        <View style={centerPosition}>
+          <Svg {...centerSvg}>
             <Defs>
-              {/* 꽃잎 색: 끝은 연분홍, 가운데는 크림, 뿌리는 베이지 */}
-              <LinearGradient
-                id={ids.outer}
-                x1={37.1897}
-                y1={0.952381}
-                x2={37.1897}
-                y2={83.0952}
-                gradientUnits="userSpaceOnUse"
-              >
-                <Stop offset={0} stopColor="#FFE4E0" />
-                <Stop offset={0.19} stopColor="#FFFDF1" />
-                <Stop offset={0.62} stopColor="#FFFDF1" />
-                <Stop offset={1} stopColor="#F4E9C8" />
-              </LinearGradient>
-              {/* 꽃잎 안쪽 광택 */}
-              <RadialGradient
-                id={ids.inner}
-                cx={0}
-                cy={0}
-                r={1}
-                gradientUnits="userSpaceOnUse"
-                gradientTransform="translate(32.2397 27.9323) scale(48.7301 57.5614)"
-              >
-                <Stop offset={0} stopColor="#FFFFFF" stopOpacity={0.68} />
-                <Stop offset={0.62} stopColor="#FFFDF1" stopOpacity={0.15} />
-                <Stop offset={1} stopColor="#F4E9C8" stopOpacity={0.36} />
-              </RadialGradient>
-              {/*
-                클리커 그림자(motion.ts shadows.clicker와 같은 값: #8C6B5C 18%, y 6, blur 18).
-                View의 boxShadow는 네모 그림자가 생겨서, SVG 필터로 꽃 모양 그대로 그린다.
-                stdDeviation = blur ÷ 2
-              */}
               <Filter
-                id={ids.shadow}
-                x="-30%"
-                y="-30%"
-                width="160%"
-                height="160%"
+                id={shadowFilterId}
+                filterUnits="userSpaceOnUse"
+                x={-SHADOW_PAD}
+                y={-SHADOW_PAD}
+                width={VIEWBOX + SHADOW_PAD * 2}
+                height={VIEWBOX + SHADOW_PAD * 2}
               >
                 <FeDropShadow
                   dx={0}
-                  dy={6}
-                  stdDeviation={9}
-                  floodColor="#8C6B5C"
-                  floodOpacity={0.18}
+                  dy={SHADOW.dy}
+                  stdDeviation={SHADOW.stdDeviation}
+                  floodColor={SHADOW.color}
+                  floodOpacity={SHADOW.opacity}
                 />
               </Filter>
             </Defs>
-
-            <G filter={`url(#${ids.shadow})`}>
-              {Array.from({ length: PETAL_COUNT }, (_, index) => (
-                <Petal
-                  key={index}
-                  index={index}
-                  progress={animatedProgress}
-                  gradientIds={ids}
-                  idPrefix={idPrefix}
-                />
-              ))}
-              <Center idPrefix={idPrefix} />
+            <G filter={`url(#${shadowFilterId})`}>
+              <Center idPrefix={`${idPrefix}s`} />
             </G>
+          </Svg>
+        </View>
+        {PETAL_INDEXES.map((index) => (
+          <PetalLayer
+            key={`fill${index}`}
+            index={index}
+            progress={animatedProgress}
+            size={size}
+            layer="fill"
+            idPrefix={idPrefix}
+          />
+        ))}
+        <View style={centerPosition}>
+          <Svg {...centerSvg}>
+            <Center idPrefix={idPrefix} />
           </Svg>
         </View>
       </Animated.View>
     </Pressable>
   );
 }
+
+// 탭할 때마다 홈이 다시 그려져도(콤보 숫자), progress·size·onTap이 같으면 꽃은 다시 그리지 않는다.
+export default memo(PearBlossomClicker);
 
 export { currentPetalIndex, getPetalPoint } from "./geometry";

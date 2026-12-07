@@ -24,6 +24,19 @@ export const PETAL = {
   root: (25 * VIEWBOX) / 280,
 };
 
+/**
+ * 클리커 그림자 (motion.ts shadows.clicker와 같은 값: #8C6B5C 18%, y 6, blur 18).
+ * View의 boxShadow는 네모 그림자가 생겨서, SVG 필터로 꽃 모양 그대로 그린다. stdDeviation = blur ÷ 2
+ */
+export const SHADOW = {
+  dy: 6,
+  stdDeviation: 9,
+  color: "#8C6B5C",
+  opacity: 0.18,
+};
+/** 그림자가 잘리지 않게 그림 바깥으로 남겨 두는 여백(200 기준). 흐림 3σ(27) + 거리(6)보다 넉넉하게 */
+export const SHADOW_PAD = 36;
+
 /** 가운데(별·꽃술) 상자의 왼쪽 위 */
 export const CENTER_OFFSET = { x: 66.4286, y: 70.7311 };
 
