@@ -27,7 +27,7 @@ const TOAST_GAP = space[8];
  * RN Modal 대신 화면 전체를 덮는 뷰로 그린다.
  * 그래야 Reanimated의 entering/exiting이 그대로 동작해서, 닫히는 애니메이션이 끝난 뒤에 사라진다.
  *
- * 겹치는 순서(아래 → 위): 바텀시트(gorhom이 따로 그림) → 토스트 → 다이얼로그 → 팝오버
+ * 겹치는 순서(아래 → 위): 바텀시트 → 토스트 → 다이얼로그 → 팝오버
  */
 export default function OverlayHost() {
   const dialog = useDialogStore();

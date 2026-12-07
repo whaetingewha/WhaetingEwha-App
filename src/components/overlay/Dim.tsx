@@ -11,7 +11,7 @@ type DimProps = {
 /**
  * 딤 (Figma: overlay/dim)
  * 다이얼로그 뒤에 까는 검정 40% 막. 나타나고 사라질 때 투명도만 바뀐다.
- * 바텀시트는 시트 움직임에 맞춰 딤 농도가 바뀌어야 해서 gorhom의 BottomSheetBackdrop을 쓴다.
+ * 바텀시트는 끌어내리는 만큼 딤이 옅어져야 해서 BottomSheet.tsx가 딤을 직접 그린다.
  */
 export default function Dim({ onPress }: DimProps) {
   return (
