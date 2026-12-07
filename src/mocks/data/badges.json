@@ -1,0 +1,11 @@
+{
+  "weekly": { "clicks": 937, "sent": 5, "received": 1 },
+  "earnedThisWeek": ["cheer", "support"],
+  "counts": {
+    "guardian": 0,
+    "cheer": 2,
+    "love": 1,
+    "support": 3,
+    "collector": 0
+  }
+}
