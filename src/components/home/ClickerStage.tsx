@@ -1,6 +1,5 @@
 import { memo, useEffect } from "react";
-import { View } from "react-native";
-import Svg, { Text as SvgText, TSpan } from "react-native-svg";
+import { Text, View } from "react-native";
 import Animated, {
   Easing,
   FadeIn,
@@ -18,13 +17,7 @@ import PearBlossomClicker, {
 } from "@/components/home/PearBlossomClicker";
 import TapBurst from "@/components/home/TapBurst";
 import WanderingMascot from "@/components/home/WanderingMascot";
-import {
-  colors,
-  duration,
-  easing,
-  fontFamily,
-  textStyles,
-} from "@/styles/theme";
+import { colors, duration, easing } from "@/styles/theme";
 
 // Figma 홈 시안의 클리커 한 변. 안에 겹치는 것들의 위치를 이 크기 기준으로 잡고 size / 280 배로 줄이거나 키운다.
 const DESIGN_SIZE = 280;
@@ -32,10 +25,17 @@ const DESIGN_SIZE = 280;
 const BURST_POSITION = { x: 170, y: 44 };
 // 꽃잎 숫자는 지금 차는 꽃잎 중심선의 이 지점(0 = 꽃 중심, 1 = 꽃잎 끝)에 둔다.
 const COUNT_T = 0.65;
-// 흰 테두리가 잘리지 않게 글자(약 64×16)보다 넉넉한 상자에 그린다.
+// 흰 테두리(그림자)가 잘리지 않게 글자(약 64×16)보다 넉넉한 상자에 그린다.
 const COUNT_BOX = { width: 120, height: 24 };
-// 숫자에 두르는 흰 테두리 굵기(px). 선의 절반은 글자 안쪽이라 실제로 보이는 두께는 절반이다.
-const COUNT_OUTLINE = 4;
+// 흰 테두리: 흰 글자를 대각선 네 방향으로 1px씩 비켜 깔고, 각각 흰 그림자(번짐 2)를 준다.
+// textShadow는 글자당 그림자 하나라 한 겹으로는 옅어서, 겹쳐 깔아 테두리처럼 진하게 만든다.
+const HALO_OFFSETS = [
+  [-1, -1],
+  [1, -1],
+  [-1, 1],
+  [1, 1],
+] as const;
+const HALO_RADIUS = 2;
 // 쪼꼬미 벗
 const MAX_MASCOTS = 10;
 const MASCOT_SIZE = 24;
@@ -130,34 +130,47 @@ type PetalCountProps = {
 
 /**
  * 꽃잎 숫자 글자 한 벌. 지금 숫자만 굵게(captionStrong), " / 1886"은 보통 굵기(caption). 쉼표 없이 쓴다.
- * RN Text에는 글자 테두리가 없어서 SVG 글자로 그린다(콤보 숫자 TapBurst와 같은 방법).
- * outline이면 같은 글자를 흰 선으로 굵게 그려 테두리로 쓴다.
+ * - 상자 폭을 고정하고 가운데 정렬(textAlign)·한 줄로 둔다. Android에서 글자 폭을 좁게 재서
+ *   뒷부분이 다음 줄로 넘어가 사라지는 일을 막는다.
+ * - halo면 같은 글자를 흰색 + 흰 그림자로 그려 테두리 밑판으로 쓴다(화면 읽기에서는 숨김).
  */
 function CountText({
   score,
   goal,
-  outline = false,
+  halo,
 }: {
   score: number;
   goal: number;
-  outline?: boolean;
+  halo?: { x: number; y: number };
 }) {
-  const { fontSize } = textStyles.caption;
-  const color = outline ? colors.bg.default : colors.text.primary;
+  const white = colors.bg.default;
   return (
-    <SvgText
-      x={COUNT_BOX.width / 2}
-      y={COUNT_BOX.height / 2 + fontSize * 0.36}
-      textAnchor="middle"
-      fontSize={fontSize}
-      fill={color}
-      stroke={outline ? color : undefined}
-      strokeWidth={outline ? COUNT_OUTLINE : undefined}
-      strokeLinejoin="round"
+    <Text
+      numberOfLines={1}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      className="text-captionStrong"
+      style={[
+        {
+          position: "absolute",
+          left: 0,
+          top: (COUNT_BOX.height - 16) / 2,
+          width: COUNT_BOX.width,
+          textAlign: "center",
+          color: colors.text.primary,
+        },
+        halo && {
+          color: white,
+          textShadowColor: white,
+          textShadowRadius: HALO_RADIUS,
+          textShadowOffset: { width: 0, height: 0 },
+          transform: [{ translateX: halo.x }, { translateY: halo.y }],
+        },
+      ]}
     >
-      <TSpan fontFamily={fontFamily.semibold}>{score}</TSpan>
-      <TSpan fontFamily={fontFamily.regular}> / {goal}</TSpan>
-    </SvgText>
+      {score}
+      <Text className="text-caption"> / {goal}</Text>
+    </Text>
   );
 }
 
@@ -205,12 +218,17 @@ const PetalCount = memo(function PetalCount({
         style,
       ]}
     >
-      <Svg width={COUNT_BOX.width} height={COUNT_BOX.height}>
-        {/* 1) 흰 테두리를 먼저 굵게 그리고 */}
-        <CountText score={score} goal={goal} outline />
-        {/* 2) 그 위에 글자를 얹는다. */}
-        <CountText score={score} goal={goal} />
-      </Svg>
+      {/* 1) 흰 밑판 네 장을 먼저 깔고 */}
+      {HALO_OFFSETS.map(([x, y]) => (
+        <CountText
+          key={`${x},${y}`}
+          score={score}
+          goal={goal}
+          halo={{ x, y }}
+        />
+      ))}
+      {/* 2) 그 위에 글자를 얹는다. */}
+      <CountText score={score} goal={goal} />
     </Animated.View>
   );
 });
