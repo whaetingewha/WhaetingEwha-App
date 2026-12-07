@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { AxiosError, AxiosHeaders, isAxiosError } from "axios";
+import { AxiosError, AxiosHeaders } from "axios";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
@@ -12,6 +12,12 @@ import {
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { getRejectReason } from "@/apis/messages";
+import type {
+  MessageRejectedError,
+  PostMessageRequest,
+  RejectReason,
+} from "@/apis/types";
 import HelperText from "@/components/HelperText";
 import PrimaryButton from "@/components/button/PrimaryButton";
 import TextButton from "@/components/button/TextButton";
@@ -25,23 +31,27 @@ import { duration } from "@/styles/theme";
 const GUIDE_TEXT =
   "욕설이나 전화번호·학번 같은 개인정보가 있으면 보낼 수 없어요";
 
-// 거절 사유 코드 → 화면 문구. 서버(지금은 목 서버)는 422와 함께 { reason } 코드만 준다.
-const REJECT_MESSAGES: Record<string, string> = {
+// 거절 사유 → 화면 문구. 서버(지금은 목 서버)는 422와 함께 사유 코드만 준다.
+const REJECT_MESSAGES: Record<RejectReason, string> = {
   personalInfo: "개인정보가 들어 있어 보낼 수 없어요",
   profanity: "욕설이 들어 있어 보낼 수 없어요",
 };
-const REJECT_FALLBACK = "보낼 수 없는 내용이 있어요";
 
 /**
- * [2-4 임시] 목 API(usePostMessage)가 붙기 전까지 쓰는 가짜 보내기.
- * 진짜 필터가 아니다. 시연용으로 "010"이 들어 있으면 거절한다.
- * 실제 서버처럼 거절은 422 + { reason }으로 던지므로, 4-1에서 mutationFn만 바꾸면 화면은 그대로다.
+ * [2-4 임시] 목 API를 붙이기 전까지 쓰는 가짜 보내기. 진짜 필터가 아니다.
+ * 시연용으로 "010"이 들어 있으면 목 서버와 같은 모양(422 + MESSAGE_REJECTED)으로 거절한다.
+ * 4-1에서 useMutation({ mutationFn: fakeSend }) 자리를 usePostMessage()로 바꾸면 화면은 그대로다.
  */
-async function fakeSend(content: string) {
+async function fakeSend({ body }: PostMessageRequest) {
   await new Promise((resolve) => setTimeout(resolve, 800));
-  if (content.includes("010")) {
+  if (body.includes("010")) {
+    const data: MessageRejectedError = {
+      code: "MESSAGE_REJECTED",
+      message: "개인정보가 포함되어 있습니다.",
+      reason: "personalInfo",
+    };
     throw new AxiosError(
-      "Unprocessable Entity",
+      "Request failed with status code 422",
       AxiosError.ERR_BAD_REQUEST,
       undefined,
       undefined,
@@ -50,19 +60,10 @@ async function fakeSend(content: string) {
         statusText: "Unprocessable Entity",
         headers: {},
         config: { headers: new AxiosHeaders() },
-        data: { reason: "personalInfo" },
+        data,
       },
     );
   }
-}
-
-/** 필터 거절(422)이면 보여 줄 문구, 아니면 null. 그 밖의 에러는 공통 토스트가 맡는다. */
-function getRejectMessage(error: unknown): string | null {
-  if (!isAxiosError(error) || error.response?.status !== 422) return null;
-  const reason: unknown = error.response.data?.reason;
-  return (
-    (typeof reason === "string" && REJECT_MESSAGES[reason]) || REJECT_FALLBACK
-  );
 }
 
 /**
@@ -70,7 +71,7 @@ function getRejectMessage(error: unknown): string | null {
  *
  * 화면이 들고 있는 state는 입력한 글(text) 하나뿐이다.
  * 보내는 중·거절·보냄은 따로 state를 두지 않고 useMutation 상태에서 바로 읽는다.
- * - 보내는 중 = isPending, 보냄 = isSuccess, 거절 = error가 422
+ * - 보내는 중 = isPending, 보냄 = isSuccess, 거절 = getRejectReason(error)
  * - 거절 뒤 글을 고치거나 "하나 더 쓰기"를 누르면 mutation.reset()으로 처음 상태로 돌린다.
  *
  * 탭 화면은 다른 탭으로 가도 내려가지 않아서, 쓰던 글과 보냄 화면이 그대로 남는다.
@@ -79,6 +80,9 @@ export default function WriteScreen() {
   const router = useRouter();
   const [text, setText] = useState("");
   const sendMutation = useMutation({ mutationFn: fakeSend });
+
+  // 422 거절일 때만 사유가 있다. 그 밖의 실패는 공통 토스트가 이미 띄웠다.
+  const rejectReason = getRejectReason(sendMutation.error);
 
   const resetForm = () => {
     setText("");
@@ -92,7 +96,7 @@ export default function WriteScreen() {
   };
 
   const handleSend = () => {
-    sendMutation.mutate(text.trim());
+    sendMutation.mutate({ body: text.trim() });
   };
 
   const handleGoSent = () => {
@@ -127,7 +131,7 @@ export default function WriteScreen() {
             onChangeText={handleChangeText}
             onSend={handleSend}
             sending={sendMutation.isPending}
-            rejectMessage={getRejectMessage(sendMutation.error)}
+            rejectMessage={rejectReason ? REJECT_MESSAGES[rejectReason] : null}
           />
         </Animated.View>
       )}
