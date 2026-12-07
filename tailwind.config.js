@@ -1,7 +1,10 @@
 // 디자인 토큰은 src/styles/theme/에 두고 여기서 NativeWind 클래스로 연결한다.
 // (Tailwind가 설정을 jiti로 읽어서 .ts 파일도 require할 수 있다.)
 const { colors } = require("./src/styles/theme/colors.ts");
-const { textStyles, fontFamily } = require("./src/styles/theme/typography.ts");
+const {
+  textStyles,
+  fontFamilyName,
+} = require("./src/styles/theme/typography.ts");
 const { radius } = require("./src/styles/theme/layout.ts");
 
 /** @type {import('tailwindcss').Config} */
@@ -37,22 +40,21 @@ module.exports = {
         action: colors.action,
         reaction: colors.reaction.border,
       },
-      // 굵기만 따로 바꿀 때: font-pretendard, font-pretendard-semibold, font-pretendard-bold
+      // 글꼴 가족: font-pretendard. 굵기는 font-normal(400)·font-semibold(600)·font-bold(700)
       fontFamily: {
-        pretendard: [fontFamily.regular],
-        "pretendard-semibold": [fontFamily.semibold],
-        "pretendard-bold": [fontFamily.bold],
+        pretendard: [fontFamilyName],
       },
     },
   },
   plugins: [
     // 텍스트 스타일 10개: text-display, text-title1 … text-captionStrong
-    // 글꼴·크기·행간·자간을 한 클래스로 묶는다 (Figma 텍스트 스타일 이름과 같음).
+    // 글꼴·굵기·크기·행간·자간을 한 클래스로 묶는다 (Figma 텍스트 스타일 이름과 같음).
     ({ addUtilities }) => {
       const utilities = {};
       for (const [name, s] of Object.entries(textStyles)) {
         utilities[`.text-${name}`] = {
           fontFamily: s.fontFamily,
+          fontWeight: s.fontWeight,
           fontSize: `${s.fontSize}px`,
           lineHeight: `${s.lineHeight}px`,
           letterSpacing: `${s.letterSpacing}px`,

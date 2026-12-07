@@ -10,7 +10,13 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 
-import { colors, duration, easing, fontFamily, spring } from "@/styles/theme";
+import {
+  colors,
+  duration,
+  easing,
+  spring,
+  svgFontFamily,
+} from "@/styles/theme";
 
 const WIDTH = 80;
 const HEIGHT = 72;
@@ -123,7 +129,7 @@ export default function TapBurst({ count }: TapBurstProps) {
             x={NUMBER_BOX.width / 2}
             y={NUMBER_BOX.height / 2 + FONT_SIZE * 0.36}
             textAnchor="middle"
-            fontFamily={fontFamily.bold}
+            fontFamily={svgFontFamily.bold}
             fontSize={FONT_SIZE}
             letterSpacing={-0.2}
             fill={STAMP}
@@ -138,7 +144,7 @@ export default function TapBurst({ count }: TapBurstProps) {
             x={NUMBER_BOX.width / 2}
             y={NUMBER_BOX.height / 2 + FONT_SIZE * 0.36}
             textAnchor="middle"
-            fontFamily={fontFamily.bold}
+            fontFamily={svgFontFamily.bold}
             fontSize={FONT_SIZE}
             letterSpacing={-0.2}
             fill={colors.text.inverse}
