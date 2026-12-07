@@ -30,9 +30,11 @@ module.exports = {
         icon: colors.icon,
         reaction: colors.reaction.text,
       },
-      // border-default, border-strong, border-focus, border-reaction …
+      // border-default, border-strong, border-focus, border-action-primary, border-reaction …
       borderColor: {
         ...colors.border,
+        // 버튼과 같은 초록 테두리(응원 쓰기 버튼 등): border-action-primary
+        action: colors.action,
         reaction: colors.reaction.border,
       },
       // 굵기만 따로 바꿀 때: font-pretendard, font-pretendard-semibold, font-pretendard-bold

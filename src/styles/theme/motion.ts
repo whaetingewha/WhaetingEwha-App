@@ -9,6 +9,7 @@ export const duration = {
   fast: 150, // 탭 피드백(눌림, 숫자 튀어오름)
   normal: 250, // 바텀시트·다이얼로그·토스트 등장
   slow: 400, // 꽃잎이 차오르는 애니메이션
+  spin: 1200, // 로딩 배꽃이 한 바퀴 도는 시간
 } as const;
 
 export const easing = {

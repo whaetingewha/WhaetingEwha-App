@@ -1,9 +1,13 @@
 import "@/styles/global.css";
 
+import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+
+import OverlayHost from "@/components/overlay/OverlayHost";
 
 // 폰트가 준비될 때까지 스플래시 화면을 유지한다.
 // (폰트 없이 먼저 그려졌다가 글꼴이 바뀌어 화면이 깜빡이는 것을 막기 위해)
@@ -29,5 +33,15 @@ export default function RootLayout() {
     return null;
   }
 
-  return <Stack screenOptions={{ headerShown: false }} />;
+  // GestureHandlerRootView·BottomSheetModalProvider: 바텀시트(@gorhom/bottom-sheet)에 필요하다.
+  // OverlayHost: 다이얼로그·바텀시트·팝오버·토스트를 전역으로 한 번만 그린다.
+  // Stack 뒤에 두어서 탭 바까지 덮는다. 여는 법은 src/hooks/useModal.ts 참고.
+  return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <BottomSheetModalProvider>
+        <Stack screenOptions={{ headerShown: false }} />
+        <OverlayHost />
+      </BottomSheetModalProvider>
+    </GestureHandlerRootView>
+  );
 }
