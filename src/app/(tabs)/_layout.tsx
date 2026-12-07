@@ -1,6 +1,6 @@
 import { Tabs, type BottomTabBarProps } from "expo-router/js-tabs";
 
-import TabBar, { type TabBarActiveTab } from "@/components/TabBar";
+import TabBar, { type TabBarActiveTab } from "@/components/navigation/TabBar";
 import { useKeyboardVisible } from "@/hooks/useKeyboardVisible";
 
 // 라우트(파일) 이름 ↔ Figma 탭 이름. 파일 이름은 expo-router 규칙(index = 첫 화면)을 따른다.
