@@ -2,7 +2,7 @@ import { memo } from "react";
 import { Text, View, type LayoutRectangle } from "react-native";
 
 import ReactionChip from "./ReactionChip";
-import type { ReactionType } from "@/constants/reactions";
+import { REACTION_TYPES, type ReactionType } from "@/constants/reactions";
 import { formatMessageTime } from "@/utils/date";
 
 type MessageItemProps = {
@@ -19,6 +19,8 @@ type MessageItemProps = {
       myReactions: ReactionType[];
       /** + 칩을 눌렀을 때. 칩 위치를 받아 반응 고르기 팝오버를 띄운다. */
       onPressAdd: (anchor: LayoutRectangle) => void;
+      /** 이 메시지의 반응 고르기 팝오버가 열려 있는지. + 칩을 눌린 색으로 둔다. */
+      picking?: boolean;
       /** 내가 단 반응 칩을 눌렀을 때 (반응 취소) */
       onPressReaction: (reaction: ReactionType) => void;
     }
@@ -77,7 +79,14 @@ function MessageItem(props: MessageItemProps) {
 
       {props.type === "received" && (
         <View className="flex-row flex-wrap gap-2 pt-1">
-          <ReactionChip type="add" onPress={props.onPressAdd} />
+          {/* 반응 5개를 다 달면 더 고를 게 없으니 + 칩을 숨긴다 */}
+          {props.myReactions.length < REACTION_TYPES.length && (
+            <ReactionChip
+              type="add"
+              active={props.picking}
+              onPress={props.onPressAdd}
+            />
+          )}
           {props.myReactions.map((reaction) => (
             <ReactionChip
               key={reaction}
