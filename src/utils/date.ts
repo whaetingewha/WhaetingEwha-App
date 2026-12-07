@@ -32,3 +32,30 @@ export function formatMessageTime(
     ? time.format("MM.DD. HH:mm")
     : time.format("YYYY.MM.DD. HH:mm");
 }
+
+/**
+ * 마감까지 남은 시간 (홈의 "13시간 남음", "3일 남음")
+ * - 하루 이상: "n일 남음"
+ * - 1시간 이상: "n시간 남음"
+ * - 그 밑: "n분 남음" (1분 아래도 "1분 남음")
+ * 내림으로 센다. 예) 13시간 40분 → "13시간 남음"
+ *
+ * @param iso 마감 시각 (ISO 문자열). 오늘 지수는 resetAt, 뱃지는 weekEnd.
+ * @param now 기준 시각. 테스트할 때만 넘긴다.
+ */
+export function formatRemaining(
+  iso: string,
+  now: dayjs.ConfigType = undefined,
+): string {
+  const end = dayjs(iso);
+  const base = dayjs(now);
+
+  const days = end.diff(base, "day");
+  if (days >= 1) return `${days}일 남음`;
+
+  const hours = end.diff(base, "hour");
+  if (hours >= 1) return `${hours}시간 남음`;
+
+  const minutes = Math.max(end.diff(base, "minute"), 1);
+  return `${minutes}분 남음`;
+}
