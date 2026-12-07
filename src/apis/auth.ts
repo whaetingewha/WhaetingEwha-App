@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/constants/queryKeys";
 
 import { client } from "./client";
+import { clearSession } from "./session";
 import { setAccessToken } from "./token";
 import type { Account, LoginResponse } from "./types";
 
@@ -16,22 +17,19 @@ export function usePostLogin() {
     },
     onSuccess: async ({ accessToken, account }) => {
       await setAccessToken(accessToken);
+      queryClient.setQueryData(queryKeys.storedToken, accessToken);
       queryClient.setQueryData(queryKeys.account, account);
     },
   });
 }
 
-/** 로그아웃. 토큰과 캐시를 모두 지운다. */
+/** 로그아웃. 토큰과 캐시를 지우고 로그인 상태를 끈다(→ 로그인 화면). */
 export function usePostLogout() {
-  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async () => {
       await client.post("/auth/logout");
     },
-    onSuccess: async () => {
-      await setAccessToken(null);
-      queryClient.clear();
-    },
+    onSuccess: clearSession,
   });
 }
 
