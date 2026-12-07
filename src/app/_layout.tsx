@@ -1,12 +1,14 @@
 import "@/styles/global.css";
 
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 
+import { queryClient } from "@/apis/queryClient";
 import OverlayHost from "@/components/overlay/OverlayHost";
 import { useAuthStore } from "@/stores/authStore";
 
@@ -38,23 +40,26 @@ export default function RootLayout() {
   }
 
   // GestureHandlerRootView·BottomSheetModalProvider: 바텀시트(@gorhom/bottom-sheet)에 필요하다.
+  // QueryClientProvider: 서버 데이터(쿼리 훅) 캐시. 실패하면 공통 토스트를 띄운다(src/apis/queryClient.ts).
   // OverlayHost: 다이얼로그·바텀시트·팝오버·토스트를 전역으로 한 번만 그린다.
   // Stack 뒤에 두어서 탭 바까지 덮는다. 여는 법은 src/hooks/useModal.ts 참고.
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
-      <BottomSheetModalProvider>
-        {/* 로그인 여부에 따라 한쪽만 열어 둔다. 값이 바뀌면 expo-router가 열린 쪽으로 보낸다.
-            (로그인 → 홈, 로그아웃 → 로그인) */}
-        <Stack screenOptions={{ headerShown: false }}>
-          <Stack.Protected guard={!isLoggedIn}>
-            <Stack.Screen name="login" />
-          </Stack.Protected>
-          <Stack.Protected guard={isLoggedIn}>
-            <Stack.Screen name="(tabs)" />
-          </Stack.Protected>
-        </Stack>
-        <OverlayHost />
-      </BottomSheetModalProvider>
-    </GestureHandlerRootView>
+    <QueryClientProvider client={queryClient}>
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <BottomSheetModalProvider>
+          {/* 로그인 여부에 따라 한쪽만 열어 둔다. 값이 바뀌면 expo-router가 열린 쪽으로 보낸다.
+              (로그인 → 홈, 로그아웃 → 로그인) */}
+          <Stack screenOptions={{ headerShown: false }}>
+            <Stack.Protected guard={!isLoggedIn}>
+              <Stack.Screen name="login" />
+            </Stack.Protected>
+            <Stack.Protected guard={isLoggedIn}>
+              <Stack.Screen name="(tabs)" />
+            </Stack.Protected>
+          </Stack>
+          <OverlayHost />
+        </BottomSheetModalProvider>
+      </GestureHandlerRootView>
+    </QueryClientProvider>
   );
 }
