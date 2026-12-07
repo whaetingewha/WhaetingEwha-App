@@ -35,7 +35,7 @@ export default function GoogleLoginButton({
       accessibilityRole="button"
       accessibilityState={{ disabled }}
       accessibilityLabel="Google 계정으로 로그인"
-      className="h-12 w-full flex-row items-center justify-center gap-3 rounded-full border border-[#747775] bg-[#FFFFFF] px-4 active:bg-[#E4E4E4]"
+      className="h-[48px] w-full flex-row items-center justify-center gap-[12px] rounded-full border border-[#747775] bg-[#FFFFFF] px-[16px] active:bg-[#E4E4E4]"
     >
       <GoogleG width={20} height={20} />
       <Text style={styles.label} numberOfLines={1}>
