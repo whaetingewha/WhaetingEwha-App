@@ -20,14 +20,6 @@ export const fontWeight = {
 
 export type FontWeightName = keyof typeof fontWeight;
 
-/**
- * SVG 글자(react-native-svg)용 글꼴 이름. SVG는 fontWeight로 가족 안 굵기를 고르지 못해서
- * 굵은 파일을 따로 이름 붙여 불러 둔다(_layout.tsx). Text에는 쓰지 않는다.
- */
-export const svgFontFamily = {
-  bold: "Pretendard-Bold",
-} as const;
-
 /** letterSpacing(%) → px */
 const tracking = (fontSize: number, percent: number) =>
   Math.round(fontSize * percent) / 100;

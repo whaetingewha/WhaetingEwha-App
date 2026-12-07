@@ -12,7 +12,7 @@ import { useRestoreSession } from "@/apis/session";
 import OverlayHost from "@/components/overlay/OverlayHost";
 import { setupNotifications } from "@/notifications/setup";
 import { useAuthStore } from "@/stores/authStore";
-import { fontFamilyName, svgFontFamily } from "@/styles/theme";
+import { fontFamilyName } from "@/styles/theme";
 
 // 폰트와 저장된 로그인 토큰이 준비될 때까지 스플래시 화면을 유지한다.
 // (폰트 없이 먼저 그려졌다가 글꼴이 바뀌거나, 로그인 화면이 잠깐 보였다가 홈으로 바뀌는 깜빡임을 막기 위해)
@@ -53,13 +53,6 @@ function RootNavigator() {
           path: require("../../assets/fonts/Pretendard-Bold.otf"),
           weight: 700,
         },
-      ],
-    },
-    // SVG 글자(홈 콤보 숫자)용. SVG는 fontWeight로 가족 안 굵기를 고르지 못한다.
-    {
-      fontFamily: svgFontFamily.bold,
-      fontDefinitions: [
-        { path: require("../../assets/fonts/Pretendard-Bold.otf") },
       ],
     },
     // Google 로그인 버튼 글자용 (Google 브랜딩 가이드)
