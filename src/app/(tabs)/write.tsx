@@ -1,5 +1,3 @@
-import { useMutation } from "@tanstack/react-query";
-import { AxiosError, AxiosHeaders } from "axios";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
@@ -12,12 +10,8 @@ import {
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { getRejectReason } from "@/apis/messages";
-import type {
-  MessageRejectedError,
-  PostMessageRequest,
-  RejectReason,
-} from "@/apis/types";
+import { getRejectReason, usePostMessage } from "@/apis/messages";
+import type { RejectReason } from "@/apis/types";
 import HelperText from "@/components/HelperText";
 import PrimaryButton from "@/components/button/PrimaryButton";
 import TextButton from "@/components/button/TextButton";
@@ -32,45 +26,17 @@ const GUIDE_TEXT =
   "욕설이나 전화번호·학번 같은 개인정보가 있으면 보낼 수 없어요";
 
 // 거절 사유 → 화면 문구. 서버(지금은 목 서버)는 422와 함께 사유 코드만 준다.
+// (목 서버에서 거절을 시연하려면 src/mocks/data/filter-words.json의 단어를 넣어 보내면 된다)
 const REJECT_MESSAGES: Record<RejectReason, string> = {
   personalInfo: "개인정보가 들어 있어 보낼 수 없어요",
   profanity: "욕설이 들어 있어 보낼 수 없어요",
 };
 
 /**
- * [2-4 임시] 목 API를 붙이기 전까지 쓰는 가짜 보내기. 진짜 필터가 아니다.
- * 시연용으로 "010"이 들어 있으면 목 서버와 같은 모양(422 + MESSAGE_REJECTED)으로 거절한다.
- * 4-1에서 useMutation({ mutationFn: fakeSend }) 자리를 usePostMessage()로 바꾸면 화면은 그대로다.
- */
-async function fakeSend({ body }: PostMessageRequest) {
-  await new Promise((resolve) => setTimeout(resolve, 800));
-  if (body.includes("010")) {
-    const data: MessageRejectedError = {
-      code: "MESSAGE_REJECTED",
-      message: "개인정보가 포함되어 있습니다.",
-      reason: "personalInfo",
-    };
-    throw new AxiosError(
-      "Request failed with status code 422",
-      AxiosError.ERR_BAD_REQUEST,
-      undefined,
-      undefined,
-      {
-        status: 422,
-        statusText: "Unprocessable Entity",
-        headers: {},
-        config: { headers: new AxiosHeaders() },
-        data,
-      },
-    );
-  }
-}
-
-/**
  * 메시지 쓰기 (Figma: Write - 빈 화면 · 입력 중 · 보내는 중 · 거절 · 보냄)
  *
  * 화면이 들고 있는 state는 입력한 글(text) 하나뿐이다.
- * 보내는 중·거절·보냄은 따로 state를 두지 않고 useMutation 상태에서 바로 읽는다.
+ * 보내는 중·거절·보냄은 따로 state를 두지 않고 usePostMessage(useMutation) 상태에서 바로 읽는다.
  * - 보내는 중 = isPending, 보냄 = isSuccess, 거절 = getRejectReason(error)
  * - 거절 뒤 글을 고치거나 "하나 더 쓰기"를 누르면 mutation.reset()으로 처음 상태로 돌린다.
  *
@@ -79,7 +45,7 @@ async function fakeSend({ body }: PostMessageRequest) {
 export default function WriteScreen() {
   const router = useRouter();
   const [text, setText] = useState("");
-  const sendMutation = useMutation({ mutationFn: fakeSend });
+  const sendMutation = usePostMessage();
 
   // 422 거절일 때만 사유가 있다. 그 밖의 실패는 공통 토스트가 이미 띄웠다.
   const rejectReason = getRejectReason(sendMutation.error);
