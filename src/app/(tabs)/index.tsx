@@ -8,6 +8,7 @@ import BadgeSheetContent from "@/components/home/BadgeSheetContent";
 import BadgeSummary from "@/components/home/BadgeSummary";
 import ClickerMessage from "@/components/home/ClickerMessage";
 import ClickerStage from "@/components/home/ClickerStage";
+import { getBloomState } from "@/components/home/PearBlossomClicker";
 import TodayTitle from "@/components/home/TodayTitle";
 import { useBadgeAchievedDialog } from "@/hooks/useBadgeAchievedDialog";
 import { useClickBatcher } from "@/hooks/useClickBatcher";
@@ -75,8 +76,10 @@ export default function HomeScreen() {
     [openSheet],
   );
 
-  const progress = today ? Math.min(today.score / today.goal, 1) : 0;
-  const bloomed = !!today && today.score >= today.goal;
+  // 꽃잎 1장 = petalGoal(1886)번, 꽃 전체 = 5장. 불러오기 전에는 빈 꽃.
+  const { progress, petal, petalScore, bloomed } = today
+    ? getBloomState(today.score, today.petalGoal)
+    : { progress: 0, petal: 0, petalScore: 0, bloomed: false };
 
   let badgeSize = 0;
   let clickerSize = 0;
@@ -122,6 +125,8 @@ export default function HomeScreen() {
               <ClickerStage
                 today={today}
                 progress={progress}
+                petal={petal}
+                petalScore={petalScore}
                 bloomed={bloomed}
                 size={clickerSize}
                 combo={combo}

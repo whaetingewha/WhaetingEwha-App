@@ -167,4 +167,4 @@ function PearBlossomClicker({
 // 탭할 때마다 홈이 다시 그려져도(콤보 숫자), progress·size·onTap이 같으면 꽃은 다시 그리지 않는다.
 export default memo(PearBlossomClicker);
 
-export { currentPetalIndex, getPetalPoint } from "./geometry";
+export { getBloomState, getPetalPoint } from "./geometry";

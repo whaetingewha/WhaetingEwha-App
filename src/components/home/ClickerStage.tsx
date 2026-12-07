@@ -12,7 +12,6 @@ import Animated, {
 import type { ClickerToday } from "@/apis/types";
 import { MINI_COLORS, type MiniExpression } from "@/components/home/Mascot";
 import PearBlossomClicker, {
-  currentPetalIndex,
   getPetalPoint,
 } from "@/components/home/PearBlossomClicker";
 import OutlinedText from "@/components/OutlinedText";
@@ -45,8 +44,12 @@ const LINE_ZIGZAG = 6;
 type ClickerStageProps = {
   /** useGetClickerToday의 data. 불러오는 중이면 undefined. */
   today: ClickerToday | undefined;
-  /** 오늘 진행도 0~1 (서버 지수 ÷ 목표). 아직 안 보낸 내 탭은 넣지 않는다. */
+  /** 꽃 전체 진행도 0~1 (서버 지수 ÷ 9430). 아직 안 보낸 내 탭은 넣지 않는다. */
   progress: number;
+  /** 지금 차는 꽃잎 번호(0~4) */
+  petal: number;
+  /** 지금 꽃잎에 쌓인 수 (꽃잎마다 0부터) */
+  petalScore: number;
   /** 꽃이 다 피었는지 */
   bloomed: boolean;
   /** 클리커 한 변(px). 화면 크기에 맞춰 홈이 정한다. */
@@ -60,7 +63,8 @@ type ClickerStageProps = {
  * 홈 가운데 클리커 영역. size×size 상자 안에 배꽃을 두고, 그 위에 겹친다.
  * - 쪼꼬미 벗: 지금 누르는 벗 수만큼(최대 10), 지금 차는 꽃잎 끝 둘레를 돌아다닌다.
  *   다 피면 꽃 아래 한 줄로 서고, 0명이면 숨긴다.
- * - 꽃잎 숫자 "1028 / 1886": 지금 차는 꽃잎 위. 꽃잎이 넘어가면 다음 꽃잎으로 250ms 동안 옮겨 간다.
+ * - 꽃잎 숫자 "1028 / 1886": 지금 차는 꽃잎에 쌓인 수 / 꽃잎 1장 목표. 꽃잎마다 0부터 다시 센다.
+ *   지금 차는 꽃잎 위에 놓이고, 꽃잎이 넘어가면 다음 꽃잎으로 250ms 동안 옮겨 간다.
  *   쪼꼬미와 겹쳐도 읽히도록 흰 테두리를 두르고 쪼꼬미보다 위에 그린다.
  * - 콤보 숫자(TapBurst): 꽃 오른쪽 위, 맨 위
  * 쪼꼬미 줄은 상자 아래로 넘쳐 그려지니 홈이 아래에 자리를 남겨 둔다.
@@ -68,13 +72,14 @@ type ClickerStageProps = {
 export default function ClickerStage({
   today,
   progress,
+  petal,
+  petalScore,
   bloomed,
   size,
   combo,
   onTap,
 }: ClickerStageProps) {
   const scale = size / DESIGN_SIZE;
-  const petal = currentPetalIndex(progress);
 
   return (
     <View style={{ width: size, height: size }}>
@@ -92,8 +97,8 @@ export default function ClickerStage({
 
       {today && !bloomed && (
         <PetalCount
-          score={today.score}
-          goal={today.goal}
+          score={petalScore}
+          goal={today.petalGoal}
           petal={petal}
           size={size}
         />
@@ -150,7 +155,7 @@ const PetalCount = memo(function PetalCount({
       pointerEvents="none"
       accessible
       accessibilityRole="text"
-      accessibilityLabel={`오늘 ${goal}번 중 ${score}번 피웠어요`}
+      accessibilityLabel={`꽃잎 ${petal + 1}장째, ${goal}번 중 ${score}번 피웠어요`}
       entering={FadeIn.duration(duration.normal)}
       exiting={FadeOut.duration(duration.normal)}
       style={[

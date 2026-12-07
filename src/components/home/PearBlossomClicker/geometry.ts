@@ -72,6 +72,27 @@ export function currentPetalIndex(progress: number) {
 }
 
 /**
+ * 오늘 지수 → 꽃 상태. 꽃잎 1장을 채우려면 petalGoal(1886)번, 꽃 전체는 petalGoal × 5(9430)번 눌러야 한다.
+ * 홈은 꽃잎·꽃잎 숫자·다 핌 여부를 모두 이 값으로 그려서 서로 어긋나지 않게 한다.
+ * 예) petalGoal 1886, score 2000 → petal 1(두 번째 꽃잎), petalScore 114, progress 2000 / 9430
+ */
+export function getBloomState(score: number, petalGoal: number) {
+  const bloomGoal = petalGoal * PETAL_COUNT;
+  const progress = clamp01(score / bloomGoal);
+  const petal = currentPetalIndex(progress);
+  return {
+    /** 꽃 전체 진행도 0~1. 꽃잎 5장이 고르게 나눠 가진다. */
+    progress,
+    /** 지금 차는 꽃잎 번호(0~4) */
+    petal,
+    /** 지금 꽃잎에 쌓인 수. 꽃잎마다 0부터 다시 센다. */
+    petalScore: Math.min(Math.max(score - petal * petalGoal, 0), petalGoal),
+    /** 꽃이 다 피었는지 */
+    bloomed: score >= bloomGoal,
+  };
+}
+
+/**
  * index번째 꽃잎의 중심선 위 한 점을 화면 좌표(px, 클리커 왼쪽 위 기준)로 돌려준다.
  * t = 0이면 꽃 중심, 1이면 꽃잎 끝. 홈 화면이 꽃잎 숫자·쪼꼬미 자리를 잡을 때 쓴다.
  */

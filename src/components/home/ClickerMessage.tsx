@@ -7,7 +7,7 @@ import { duration } from "@/styles/theme";
 type ClickerMessageProps = {
   /** useGetClickerToday의 data. 불러오는 중이면 undefined(아무것도 안 보임). */
   today: ClickerToday | undefined;
-  /** 꽃이 다 피었는지 (오늘 지수 ≥ 목표) */
+  /** 꽃이 다 피었는지 (오늘 지수 ≥ 꽃잎 1886 × 5장) */
   bloomed: boolean;
 };
 

@@ -8,6 +8,7 @@ import { clickerRoutes } from "./handlers/clicker";
 import { messageRoutes } from "./handlers/messages";
 import { settingRoutes } from "./handlers/settings";
 import { HttpError, type MockResponse, type Route } from "./http";
+import { startNearBloom } from "./rules";
 import { scenario } from "./scenario";
 
 /**
@@ -70,10 +71,12 @@ function shouldFail() {
   return false;
 }
 
-// 첫 요청 때 한 번만 DB를 읽는다.
+// 첫 요청 때 한 번만 DB를 읽는다. 시연 스위치(초기화·거의 다 핌)도 이때 한 번만 적용한다.
 let ready: Promise<unknown> | null = null;
 const ensureDb = () =>
-  (ready ??= scenario.resetOnLaunch ? resetDb() : loadDb());
+  (ready ??= (scenario.resetOnLaunch ? resetDb() : loadDb()).then(() => {
+    if (scenario.nearBloom) startNearBloom(getDb());
+  }));
 
 async function handle(
   config: InternalAxiosRequestConfig,

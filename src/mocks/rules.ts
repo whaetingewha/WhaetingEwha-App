@@ -86,9 +86,12 @@ export function syncWeek(db: MockDb, now = dayjs()) {
 /**
  * 오늘 지수를 지금 시각에 맞춘다.
  * - 아침 6시가 지나 날이 바뀌었으면 0부터 다시 (내 클릭도 0)
- * - 지난번 이후 흐른 시간만큼 다른 벗 클릭을 더한다
+ * - 지난번 이후 흐른 시간만큼 다른 벗 클릭을 더한다(꽃이 다 피면 BLOOM_GOAL에서 멈춤)
  * - 지금 누르는 벗 수는 조금씩 오르내린다
  */
+/** 꽃이 다 피는 오늘 지수 = 꽃잎 1장(1886) × 5장. 지수는 여기서 멈춘다. */
+export const BLOOM_GOAL = clickerJson.petalGoal * 5;
+
 export function syncClicker(db: MockDb, now = dayjs()) {
   const c = db.clicker;
   const today = dayKey(now);
@@ -102,7 +105,7 @@ export function syncClicker(db: MockDb, now = dayjs()) {
   const seconds = now.diff(dayjs(c.updatedAt), "second", true);
   const added = Math.floor(seconds * clickerJson.othersClicksPerSecond);
   if (added > 0) {
-    c.score += added;
+    c.score = Math.min(c.score + added, BLOOM_GOAL);
     // 더한 만큼만 시각을 옮겨서 소수점 아래가 버려지지 않게 한다.
     c.updatedAt = toIso(
       dayjs(c.updatedAt).add(
@@ -115,6 +118,13 @@ export function syncClicker(db: MockDb, now = dayjs()) {
   const { min, max, maxStep } = clickerJson.activeClickers;
   const step = randomInt(-maxStep, maxStep);
   c.activeClickers = Math.min(max, Math.max(min, c.activeClickers + step));
+}
+
+/** 시연 스위치(scenario.nearBloom): 오늘 지수를 거의 다 핀 값으로 맞춘다. 앱을 켤 때 한 번 부른다. */
+export function startNearBloom(db: MockDb, now = dayjs()) {
+  syncClicker(db, now);
+  db.clicker.score = Math.min(scenario.nearBloomScore, BLOOM_GOAL);
+  db.clicker.updatedAt = toIso(now);
 }
 
 /** 오늘 함께 누른 벗 수. 지수를 한 사람이 평균 몇 번 누르는지로 나눠 어림한다. */
