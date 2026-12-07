@@ -22,7 +22,6 @@ import {
   PETAL_ANGLE,
   SHADOW,
   SHADOW_PAD,
-  clamp01,
   maskHeight,
   petalFill,
 } from "./geometry";
@@ -48,7 +47,7 @@ type PetalLayerProps = {
   /** 클리커 한 변(px) */
   size: number;
   /**
-   * shadow: 그림자 깔개(꽃잎 + 그림자). 다 찬 꽃잎에만 보인다. fill: 그림자 없는 꽃잎(차오름).
+   * shadow: 그림자 깔개(꽃잎 + 그림자). fill: 그림자 없는 꽃잎. 둘 다 찬 만큼만 보인다.
    * 꽃잎끼리 서로 그림자를 드리우지 않도록, 쓰는 쪽이 그림자 5장 → 꽃잎 5장 순서로 쌓는다.
    */
   layer: "shadow" | "fill";
@@ -88,17 +87,13 @@ function PetalLayer({
     const tipPad = fill >= 1 ? SHADOW_PAD : 0;
     return Math.max(height - (maskHeight(fill) + tipPad) * scale, 0);
   });
+  // 그림자 깔개도 꽃잎과 같은 창문으로 자른다. 그래서 차는 중인 꽃잎에도 찬 만큼만 그림자가 생긴다.
   const windowStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: hidden.get() }],
   }));
   const contentStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: -hidden.get() }],
   }));
-  // 그림자 깔개는 꽃잎이 다 찬 뒤에 나타난다(차는 중인 꽃잎을 자르면 그림자에 딱딱한 경계가 생겨서).
-  const shadowStyle = useAnimatedStyle(() => ({
-    opacity: clamp01((petalFill(progress.get(), index) - 0.9) / 0.1),
-  }));
-  const isShadow = layer === "shadow";
 
   // 그림자는 꽃잎과 함께 돌아가므로, 화면에서 늘 아래로 지도록 방향을 반대로 돌려 둔다.
   const angle = (PETAL_ANGLE * index * Math.PI) / 180;
@@ -121,10 +116,10 @@ function PetalLayer({
       <Animated.View
         style={[
           { width, height, overflow: "hidden" },
-          isShadow ? shadowStyle : windowStyle,
+          windowStyle,
         ]}
       >
-        <Animated.View style={isShadow ? undefined : contentStyle}>
+        <Animated.View style={contentStyle}>
           <Svg
             width={width}
             height={height}
