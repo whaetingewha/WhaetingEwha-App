@@ -1,0 +1,86 @@
+[
+  {
+    "id": "r-12",
+    "nickname": "따뜻한 벗",
+    "body": "오늘 하루도 정말 수고 많았어요. 내일은 조금 더 가벼운 하루가 되길 바라요!",
+    "minutesAgo": 3,
+    "myReactions": []
+  },
+  {
+    "id": "r-11",
+    "nickname": "든든한 벗",
+    "body": "시험 기간이라 힘들죠? 끝나면 맛있는 거 꼭 먹어요. 화이팅!",
+    "minutesAgo": 47,
+    "myReactions": ["heart"]
+  },
+  {
+    "id": "r-10",
+    "nickname": "반짝이는 벗",
+    "body": "ECC 앞 벤치에 햇살이 좋더라고요. 잠깐 쉬어 가도 괜찮아요.",
+    "minutesAgo": 190,
+    "myReactions": ["blossom", "clover"]
+  },
+  {
+    "id": "r-9",
+    "nickname": "다정한 벗",
+    "body": "과제 마감 앞둔 벗들 모두 응원해요. 조금만 더 힘내요!",
+    "minutesAgo": 600,
+    "myReactions": []
+  },
+  {
+    "id": "r-8",
+    "nickname": "씩씩한 벗",
+    "body": "넘어져도 괜찮아요. 다시 일어나는 당신이 멋져요.",
+    "minutesAgo": 1500,
+    "myReactions": ["thumbsUp"]
+  },
+  {
+    "id": "r-7",
+    "nickname": "포근한 벗",
+    "body": "오늘 밥은 잘 챙겨 먹었나요? 따뜻한 거 먹고 푹 자요.",
+    "minutesAgo": 2900,
+    "myReactions": []
+  },
+  {
+    "id": "r-6",
+    "nickname": "상냥한 벗",
+    "body": "이화의 모든 벗들, 이번 학기도 정말 잘 해내고 있어요!",
+    "minutesAgo": 4400,
+    "myReactions": ["clap", "heart"]
+  },
+  {
+    "id": "r-5",
+    "nickname": "용감한 벗",
+    "body": "발표 떨리죠? 연습한 만큼 잘할 거예요. 응원할게요!",
+    "minutesAgo": 5800,
+    "myReactions": []
+  },
+  {
+    "id": "r-4",
+    "nickname": "싱그러운 벗",
+    "body": "대강당 앞 목련이 예쁘게 피었더라고요. 좋은 하루 보내요!",
+    "minutesAgo": 8600,
+    "myReactions": ["blossom"]
+  },
+  {
+    "id": "r-3",
+    "nickname": "느긋한 벗",
+    "body": "조급해하지 않아도 돼요. 각자의 속도로 피어나면 돼요.",
+    "minutesAgo": 11500,
+    "myReactions": []
+  },
+  {
+    "id": "r-2",
+    "nickname": "명랑한 벗",
+    "body": "오늘도 이화 언덕 오르느라 고생했어요. 다리 꼭 풀어 줘요!",
+    "minutesAgo": 17000,
+    "myReactions": ["clover"]
+  },
+  {
+    "id": "r-1",
+    "nickname": "고운 벗",
+    "body": "처음 보내는 응원이에요. 당신의 하루를 응원해요.",
+    "minutesAgo": 26000,
+    "myReactions": []
+  }
+]
