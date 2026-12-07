@@ -11,7 +11,14 @@ import Animated, {
 } from "react-native-reanimated";
 
 import OutlinedText from "@/components/OutlinedText";
-import { colors, duration, easing, fontFamily, spring } from "@/styles/theme";
+import {
+  colors,
+  duration,
+  easing,
+  fontFamilyName,
+  fontWeight,
+  spring,
+} from "@/styles/theme";
 
 const WIDTH = 80;
 const HEIGHT = 72;
@@ -130,7 +137,8 @@ export default function TapBurst({ count }: TapBurstProps) {
           style={{
             width: NUMBER_BOX.width,
             textAlign: "center",
-            fontFamily: fontFamily.bold,
+            fontFamily: fontFamilyName,
+            fontWeight: fontWeight.bold,
             fontSize: FONT_SIZE,
             lineHeight: LINE_HEIGHT,
             letterSpacing: -0.2,

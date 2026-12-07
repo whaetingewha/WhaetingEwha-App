@@ -12,6 +12,7 @@ import { useRestoreSession } from "@/apis/session";
 import OverlayHost from "@/components/overlay/OverlayHost";
 import { setupNotifications } from "@/notifications/setup";
 import { useAuthStore } from "@/stores/authStore";
+import { fontFamilyName } from "@/styles/theme";
 
 // 폰트와 저장된 로그인 토큰이 준비될 때까지 스플래시 화면을 유지한다.
 // (폰트 없이 먼저 그려졌다가 글꼴이 바뀌거나, 로그인 화면이 잠깐 보였다가 홈으로 바뀌는 깜빡임을 막기 위해)
@@ -33,15 +34,35 @@ export default function RootLayout() {
 }
 
 function RootNavigator() {
-  // 굵기마다 이름을 따로 둔다. Android는 같은 이름에 fontWeight만 바꾸면
-  // 커스텀 폰트 굵기가 적용되지 않는 경우가 있어서다.
-  const [fontsLoaded, fontError] = useFonts({
-    "Pretendard-Regular": require("../../assets/fonts/Pretendard-Regular.otf"),
-    "Pretendard-SemiBold": require("../../assets/fonts/Pretendard-SemiBold.otf"),
-    "Pretendard-Bold": require("../../assets/fonts/Pretendard-Bold.otf"),
+  // Pretendard는 굵기 3개를 한 가족("Pretendard")으로 불러오고 fontWeight로 고른다.
+  // 굵기마다 이름을 따로 두면 Android가 굵은 파일을 400 굵기로 요청해서
+  // 굵은 글자가 잘리거나 줄바꿈되어 사라졌다(src/styles/theme/typography.ts 참고).
+  const [fontsLoaded, fontError] = useFonts([
+    {
+      fontFamily: fontFamilyName,
+      fontDefinitions: [
+        {
+          path: require("../../assets/fonts/Pretendard-Regular.otf"),
+          weight: 400,
+        },
+        {
+          path: require("../../assets/fonts/Pretendard-SemiBold.otf"),
+          weight: 600,
+        },
+        {
+          path: require("../../assets/fonts/Pretendard-Bold.otf"),
+          weight: 700,
+        },
+      ],
+    },
     // Google 로그인 버튼 글자용 (Google 브랜딩 가이드)
-    "Roboto-Medium": require("../../assets/fonts/Roboto-Medium.ttf"),
-  });
+    {
+      fontFamily: "Roboto-Medium",
+      fontDefinitions: [
+        { path: require("../../assets/fonts/Roboto-Medium.ttf") },
+      ],
+    },
+  ]);
   const isLoggedIn = useAuthStore((s) => s.isLoggedIn);
   // 저장된 토큰을 읽는 중이면 아직 로그인 화면·홈 중 어디로 갈지 모른다.
   const restore = useRestoreSession();
