@@ -1,7 +1,8 @@
-import axios from "axios";
+import axios, { isAxiosError } from "axios";
 
 import { installMockAdapter } from "@/mocks/adapter";
 
+import { clearSession } from "./session";
 import { getAccessToken } from "./token";
 
 /** true면 진짜 서버 대신 src/mocks의 목 어댑터가 응답한다. (.env의 EXPO_PUBLIC_USE_MOCK) */
@@ -24,6 +25,16 @@ client.interceptors.request.use(async (config) => {
     config.headers.Authorization = `Bearer ${token}`;
   }
   return config;
+});
+
+// 토큰이 무효하면(401) 로그아웃하고 로그인 화면으로 보낸다.
+// 예: 목 DB를 초기화(scenario.resetOnLaunch)해서 저장해 둔 토큰을 서버가 모르는 경우.
+// 이 에러는 공통 토스트를 띄우지 않는다(src/apis/queryClient.ts).
+client.interceptors.response.use(undefined, async (error) => {
+  if (isAxiosError(error) && error.response?.status === 401) {
+    await clearSession();
+  }
+  return Promise.reject(error);
 });
 
 // 목 모드에서는 요청이 네트워크로 나가지 않고 목 어댑터가 가로챈다.

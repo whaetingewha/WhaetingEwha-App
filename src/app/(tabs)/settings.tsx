@@ -14,7 +14,6 @@ import Loading from "@/components/message/Loading";
 import SettingRow from "@/components/SettingRow";
 import { useModal } from "@/hooks/useModal";
 import { scheduleTestCheer } from "@/notifications/testCheer";
-import { useAuthStore } from "@/stores/authStore";
 import { useBottomSheetStore, useDialogStore } from "@/stores/overlayStores";
 
 /**
@@ -174,13 +173,9 @@ function AccountSection({ email }: { email: string }) {
   const dialog = useModal(useDialogStore);
   const postLogout = usePostLogout();
 
-  // 로그아웃이 끝나면 로그인 상태를 끈다.
+  // 로그아웃이 끝나면 usePostLogout이 토큰·캐시를 지우고 로그인 상태를 끈다.
   // _layout.tsx의 Stack.Protected가 이 값을 보고 로그인 화면으로 바꿔 주므로 여기서 이동하지 않는다.
-  const logout = () => {
-    postLogout.mutate(undefined, {
-      onSuccess: () => useAuthStore.getState().logout(),
-    });
-  };
+  const logout = () => postLogout.mutate();
 
   return (
     <Section title="계정">
