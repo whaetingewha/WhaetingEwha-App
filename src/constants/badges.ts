@@ -33,6 +33,8 @@ type BadgeInfo = {
   shortName: string;
   /** 바텀시트에 보이는 달성 기준 (두 줄) */
   criteria: string;
+  /** 뱃지 달성 다이얼로그 설명 (예: 이번 주에 배꽃을 31번 눌렀어요) */
+  achievement: string;
   /** 이번 주 목표치. 진행도 = 이번 주 값 ÷ goal */
   goal: number;
   /** 받은 모습 / 못 받은 모습(회색) 그림 */
@@ -45,6 +47,7 @@ export const BADGES: Record<BadgeType, BadgeInfo> = {
     name: "이화 수호단",
     shortName: "수호단",
     criteria: "배꽃과 응원으로\n1886번 채우기",
+    achievement: "이번 주에 배꽃과 응원으로 1886번 채웠어요",
     goal: 1886,
     Earned: GuardianEarned,
     Locked: GuardianLocked,
@@ -53,6 +56,7 @@ export const BADGES: Record<BadgeType, BadgeInfo> = {
     name: "이화 응원단",
     shortName: "응원단",
     criteria: "응원 메시지를\n5번 보내기",
+    achievement: "이번 주에 응원 메시지를 5번 보냈어요",
     goal: 5,
     Earned: CheerEarned,
     Locked: CheerLocked,
@@ -61,6 +65,7 @@ export const BADGES: Record<BadgeType, BadgeInfo> = {
     name: "이화 사랑단",
     shortName: "사랑단",
     criteria: "응원 메시지를\n5번 받기",
+    achievement: "이번 주에 응원 메시지를 5번 받았어요",
     goal: 5,
     Earned: LoveEarned,
     Locked: LoveLocked,
@@ -69,6 +74,7 @@ export const BADGES: Record<BadgeType, BadgeInfo> = {
     name: "이화 지지단",
     shortName: "지지단",
     criteria: "배꽃을\n31번 누르기",
+    achievement: "이번 주에 배꽃을 31번 눌렀어요",
     goal: 31,
     Earned: SupportEarned,
     Locked: SupportLocked,
@@ -77,6 +83,7 @@ export const BADGES: Record<BadgeType, BadgeInfo> = {
     name: "이화 수집단",
     shortName: "수집단",
     criteria: "한 주간 다른 뱃지\n모두 달성하기",
+    achievement: "이번 주에 다른 뱃지를 모두 받았어요",
     goal: 4,
     Earned: CollectorEarned,
     Locked: CollectorLocked,
