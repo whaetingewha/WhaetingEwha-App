@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { Pressable, Text, View } from "react-native";
 
 import type { Badges } from "@/apis/types";
@@ -22,7 +23,7 @@ type BadgeSummaryProps = {
  * 홈 위쪽 "나의 뱃지" 영역 (Figma badgeHeader + badgeRow)
  * 화면 너비의 87%(390 기준 340)를 쓰고, 뱃지 5칸은 양 끝에 맞춰 고르게 띄운다.
  */
-export default function BadgeSummary({
+function BadgeSummary({
   badges,
   badgeSize,
   now,
@@ -66,3 +67,6 @@ export default function BadgeSummary({
     </View>
   );
 }
+
+// 탭할 때마다 홈이 다시 그려져도 뱃지 SVG 10장은 다시 그리지 않는다.
+export default memo(BadgeSummary);

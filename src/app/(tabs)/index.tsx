@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { View, type LayoutChangeEvent } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -68,8 +68,12 @@ export default function HomeScreen() {
   // 모아 보내기·실패 시 합치기는 useClickBatcher가 맡는다.
   const { combo, tap } = useClickBatcher();
 
-  const openBadgeSheet = () =>
-    sheet.open({ title: "나의 뱃지", content: <BadgeSheetContent /> });
+  // useCallback: 탭할 때마다(콤보 숫자) 홈이 다시 그려져도 뱃지 줄(memo)은 그대로 두려고
+  const { open: openSheet } = sheet;
+  const openBadgeSheet = useCallback(
+    () => openSheet({ title: "나의 뱃지", content: <BadgeSheetContent /> }),
+    [openSheet],
+  );
 
   const progress = today ? Math.min(today.score / today.goal, 1) : 0;
   const bloomed = !!today && today.score >= today.goal;

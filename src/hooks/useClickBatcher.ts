@@ -44,12 +44,13 @@ export function useClickBatcher() {
     });
   }, [postClicks]);
 
-  const tap = () => {
+  // useCallback: 함수가 매번 바뀌면, 이 함수를 받는 배꽃(memo)이 탭마다 다시 그려진다.
+  const tap = useCallback(() => {
     pending.current += 1;
     setCombo((value) => value + 1);
     clearTimeout(timer.current);
     timer.current = setTimeout(send, SEND_DELAY);
-  };
+  }, [send]);
 
   useEffect(() => {
     const subscription = AppState.addEventListener("change", (state) => {

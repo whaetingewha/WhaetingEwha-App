@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { memo, useEffect } from "react";
 import { Text, View } from "react-native";
 import Animated, {
   Easing,
@@ -115,7 +115,12 @@ type PetalCountProps = {
 };
 
 /** 꽃잎 숫자. 지금 숫자만 굵게(captionStrong), " / 1886"은 보통 굵기. 쉼표 없이 쓴다. */
-function PetalCount({ score, goal, petal, size }: PetalCountProps) {
+const PetalCount = memo(function PetalCount({
+  score,
+  goal,
+  petal,
+  size,
+}: PetalCountProps) {
   const point = getPetalPoint(petal, COUNT_T, size);
   const left = useSharedValue(point.x - COUNT_BOX.width / 2);
   const top = useSharedValue(point.y - COUNT_BOX.height / 2);
@@ -129,9 +134,9 @@ function PetalCount({ score, goal, petal, size }: PetalCountProps) {
     top.set(withTiming(point.y - COUNT_BOX.height / 2, timing));
   }, [point.x, point.y, left, top]);
 
+  // left·top 대신 transform으로 옮긴다(레이아웃을 다시 계산하지 않아 가볍다).
   const style = useAnimatedStyle(() => ({
-    left: left.get(),
-    top: top.get(),
+    transform: [{ translateX: left.get() }, { translateY: top.get() }],
   }));
 
   return (
@@ -142,6 +147,8 @@ function PetalCount({ score, goal, petal, size }: PetalCountProps) {
       style={[
         {
           position: "absolute",
+          left: 0,
+          top: 0,
           width: COUNT_BOX.width,
           height: COUNT_BOX.height,
           alignItems: "center",
@@ -158,7 +165,7 @@ function PetalCount({ score, goal, petal, size }: PetalCountProps) {
       </Text>
     </Animated.View>
   );
-}
+});
 
 type MascotsProps = {
   count: number;
@@ -167,7 +174,12 @@ type MascotsProps = {
   size: number;
 };
 
-function Mascots({ count, petal, bloomed, size }: MascotsProps) {
+const Mascots = memo(function Mascots({
+  count,
+  petal,
+  bloomed,
+  size,
+}: MascotsProps) {
   const scale = size / DESIGN_SIZE;
   const tip = getPetalPoint(petal, 1, size);
   const lineGap = Math.min(LINE_GAP * scale, (size + 40) / Math.max(count, 1));
@@ -215,4 +227,4 @@ function Mascots({ count, petal, bloomed, size }: MascotsProps) {
       })}
     </>
   );
-}
+});
