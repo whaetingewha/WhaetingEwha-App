@@ -13,8 +13,16 @@ import Animated, {
 import { duration, easing, spring } from "@/styles/theme";
 
 import Center from "./Center";
-import { PETAL_COUNT, SHADOW, SHADOW_PAD, VIEWBOX, clamp01 } from "./geometry";
+import {
+  PETAL_COUNT,
+  SHADOW,
+  SHADOW_PAD,
+  VIEWBOX,
+  clamp01,
+  petalFill,
+} from "./geometry";
 import PetalLayer from "./Petal";
+import PetalShadow from "./PetalShadow";
 
 const PRESSED_SCALE = 0.94;
 const PETAL_INDEXES = Array.from({ length: PETAL_COUNT }, (_, index) => index);
@@ -104,18 +112,18 @@ function PearBlossomClicker({
         쌓는 순서(아래 → 위): 꽃잎 그림자 5장 → 가운데 그림자 → 꽃잎 5장 → 가운데.
         그림자를 전부 먼저 깔아야 꽃잎끼리, 가운데가 꽃잎에 그림자를 드리우지 않는다(Figma처럼 꽃 전체에 그림자 하나).
         꽃잎·가운데 SVG는 처음 한 번만 그리고, 꽃잎이 차는 애니메이션은 View 위치만 바꾼다(Petal.tsx).
+        꽃잎 그림자는 찬 만큼 잘린 모양에 씌워서 차오르는 끝에도 그림자가 진다(PetalShadow.tsx).
       */}
       <Animated.View
         pointerEvents="none"
         style={[{ width: size, height: size }, pressStyle]}
       >
         {PETAL_INDEXES.map((index) => (
-          <PetalLayer
+          <PetalShadow
             key={`shadow${index}`}
             index={index}
-            progress={animatedProgress}
+            fill={petalFill(clamp01(progress), index)}
             size={size}
-            layer="shadow"
             idPrefix={idPrefix}
           />
         ))}
@@ -150,7 +158,6 @@ function PearBlossomClicker({
             index={index}
             progress={animatedProgress}
             size={size}
-            layer="fill"
             idPrefix={idPrefix}
           />
         ))}
