@@ -8,7 +8,7 @@ type TextButtonTone = "brand" | "neutral";
 type TextButtonProps = {
   label: string;
   onPress?: () => void;
-  /** brand: 초록 글자(설정의 "알림 켜기"), neutral: 회색 글자(다음에·취소·하나 더 쓰기·전체 보기) */
+  /** brand: 초록 글자(설정의 "설정에서 켜기"), neutral: 회색 글자(다음에·취소·하나 더 쓰기·전체 보기) */
   tone?: TextButtonTone;
   /** 오른쪽 화살표. "전체 보기"처럼 다른 화면으로 넘어갈 때 켠다. */
   chevron?: boolean;
