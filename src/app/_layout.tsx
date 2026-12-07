@@ -10,6 +10,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 import { queryClient } from "@/apis/queryClient";
 import OverlayHost from "@/components/overlay/OverlayHost";
+import { useAuthStore } from "@/stores/authStore";
 
 // 폰트가 준비될 때까지 스플래시 화면을 유지한다.
 // (폰트 없이 먼저 그려졌다가 글꼴이 바뀌어 화면이 깜빡이는 것을 막기 위해)
@@ -22,7 +23,10 @@ export default function RootLayout() {
     "Pretendard-Regular": require("../../assets/fonts/Pretendard-Regular.otf"),
     "Pretendard-SemiBold": require("../../assets/fonts/Pretendard-SemiBold.otf"),
     "Pretendard-Bold": require("../../assets/fonts/Pretendard-Bold.otf"),
+    // Google 로그인 버튼 글자용 (Google 브랜딩 가이드)
+    "Roboto-Medium": require("../../assets/fonts/Roboto-Medium.ttf"),
   });
+  const isLoggedIn = useAuthStore((s) => s.isLoggedIn);
 
   useEffect(() => {
     // 실패해도 스플래시에 갇히지 않도록 에러일 때도 닫는다(시스템 글꼴로 표시됨).
@@ -43,7 +47,16 @@ export default function RootLayout() {
     <QueryClientProvider client={queryClient}>
       <GestureHandlerRootView style={{ flex: 1 }}>
         <BottomSheetModalProvider>
-          <Stack screenOptions={{ headerShown: false }} />
+          {/* 로그인 여부에 따라 한쪽만 열어 둔다. 값이 바뀌면 expo-router가 열린 쪽으로 보낸다.
+              (로그인 → 홈, 로그아웃 → 로그인) */}
+          <Stack screenOptions={{ headerShown: false }}>
+            <Stack.Protected guard={!isLoggedIn}>
+              <Stack.Screen name="login" />
+            </Stack.Protected>
+            <Stack.Protected guard={isLoggedIn}>
+              <Stack.Screen name="(tabs)" />
+            </Stack.Protected>
+          </Stack>
           <OverlayHost />
         </BottomSheetModalProvider>
       </GestureHandlerRootView>
