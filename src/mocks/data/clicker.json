@@ -1,0 +1,8 @@
+{
+  "goal": 1886,
+  "initialScore": 1028,
+  "initialMyClicks": 12,
+  "othersClicksPerSecond": 0.15,
+  "clicksPerParticipant": 9,
+  "activeClickers": { "initial": 8, "min": 2, "max": 12, "maxStep": 2 }
+}
