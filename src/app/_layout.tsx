@@ -1,7 +1,33 @@
 import "@/styles/global.css";
 
+import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
+import { useEffect } from "react";
+
+// 폰트가 준비될 때까지 스플래시 화면을 유지한다.
+// (폰트 없이 먼저 그려졌다가 글꼴이 바뀌어 화면이 깜빡이는 것을 막기 위해)
+SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
-  return <Stack />;
+  // 굵기마다 이름을 따로 둔다. Android는 같은 이름에 fontWeight만 바꾸면
+  // 커스텀 폰트 굵기가 적용되지 않는 경우가 있어서다.
+  const [fontsLoaded, fontError] = useFonts({
+    "Pretendard-Regular": require("../../assets/fonts/Pretendard-Regular.otf"),
+    "Pretendard-SemiBold": require("../../assets/fonts/Pretendard-SemiBold.otf"),
+    "Pretendard-Bold": require("../../assets/fonts/Pretendard-Bold.otf"),
+  });
+
+  useEffect(() => {
+    // 실패해도 스플래시에 갇히지 않도록 에러일 때도 닫는다(시스템 글꼴로 표시됨).
+    if (fontsLoaded || fontError) {
+      SplashScreen.hideAsync();
+    }
+  }, [fontsLoaded, fontError]);
+
+  if (!fontsLoaded && !fontError) {
+    return null;
+  }
+
+  return <Stack screenOptions={{ headerShown: false }} />;
 }
