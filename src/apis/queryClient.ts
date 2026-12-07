@@ -12,9 +12,15 @@ import { useToastStore } from "@/stores/overlayStores";
 /** 공통 에러 토스트 ("연결이 불안정해요. 잠시 후 다시 시도해 주세요") */
 const showErrorToast = () => useToastStore.getState().open({});
 
-/** 메시지 거절(422)처럼 화면이 직접 보여줄 에러는 토스트를 띄우지 않는다. */
+/**
+ * 토스트를 띄우지 않는 에러
+ * - 422: 메시지 거절처럼 화면이 직접 보여 준다.
+ * - 401: 토큰이 무효해서 client.ts가 로그인 화면으로 보낸다.
+ */
 function isHandledByScreen(error: unknown) {
-  return isAxiosError(error) && error.response?.status === 422;
+  if (!isAxiosError(error)) return false;
+  const status = error.response?.status;
+  return status === 422 || status === 401;
 }
 
 /**
