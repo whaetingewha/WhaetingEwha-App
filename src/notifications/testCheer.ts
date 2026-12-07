@@ -4,7 +4,7 @@ import * as Notifications from "expo-notifications";
 import { dailyMessageFor } from "@/mocks/rules";
 import { dayKey } from "@/mocks/time";
 
-import { CHEER_CHANNEL_ID } from "./setup";
+import { getCheerChannelId } from "./setup";
 
 /** 알림 제목 (Figma: 알림 - 기본) */
 export const CHEER_TITLE = "따뜻한 벗의 응원이 도착했어요";
@@ -28,7 +28,7 @@ export async function scheduleTestCheer() {
     trigger: {
       type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
       seconds: 5,
-      channelId: CHEER_CHANNEL_ID,
+      channelId: getCheerChannelId(),
     },
   });
 }
