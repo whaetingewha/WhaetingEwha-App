@@ -26,6 +26,6 @@ export const spring = {
 export const shadows = {
   // 바텀시트·토스트: 위쪽으로 드리우는 그림자 (검정 8%, y -4, blur 16)
   sheet: "0px -4px 16px 0px rgba(0, 0, 0, 0.08)",
-  // 홈 배꽃 클리커: 따뜻한 갈색 그림자 (#8C6B5C 18%, y 6, blur 18)
-  clicker: "0px 6px 18px 0px rgba(140, 107, 92, 0.18)",
+  // 홈 배꽃 클리커: 따뜻한 갈색 그림자 (#8C6B5C 32%, y 6, blur 18)
+  clicker: "0px 6px 18px 0px rgba(140, 107, 92, 0.32)",
 } as const;
