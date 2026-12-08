@@ -26,7 +26,7 @@ export const PETAL = {
 
 /**
  * 클리커 그림자 (motion.ts shadows.clicker와 같은 값: #8C6B5C 18%, y 6, blur 18).
- * View의 boxShadow는 네모 그림자가 생겨서, SVG 필터로 꽃 모양 그대로 그린다. stdDeviation = blur ÷ 2
+ * View의 boxShadow는 네모 그림자가 생겨서, 꽃 모양을 따라가는 drop-shadow 필터로 그린다(index.tsx). stdDeviation = blur ÷ 2
  */
 export const SHADOW = {
   dy: 6,

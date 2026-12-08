@@ -1,7 +1,7 @@
 import * as Haptics from "expo-haptics";
 import { memo, useEffect, useId } from "react";
-import { Platform, Pressable, View } from "react-native";
-import Svg, { Defs, FeDropShadow, Filter, G } from "react-native-svg";
+import { Platform, Pressable, View, type ViewStyle } from "react-native";
+import Svg from "react-native-svg";
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -13,16 +13,8 @@ import Animated, {
 import { duration, easing, spring } from "@/styles/theme";
 
 import Center from "./Center";
-import {
-  PETAL_COUNT,
-  SHADOW,
-  SHADOW_PAD,
-  VIEWBOX,
-  clamp01,
-  petalFill,
-} from "./geometry";
+import { PETAL_COUNT, SHADOW, SHADOW_PAD, VIEWBOX, clamp01 } from "./geometry";
 import PetalLayer from "./Petal";
-import PetalShadow from "./PetalShadow";
 
 const PRESSED_SCALE = 0.94;
 const PETAL_INDEXES = Array.from({ length: PETAL_COUNT }, (_, index) => index);
@@ -93,7 +85,32 @@ function PearBlossomClicker({
     left: -padPx,
     top: -padPx,
   } as const;
-  const shadowFilterId = `${idPrefix}-center-shadow`;
+
+  /*
+    그림자: 꽃(꽃잎 + 가운데)을 담은 View 하나에 drop-shadow를 건다.
+    화면에 실제로 보이는 모양(차오른 만큼 잘린 꽃잎 포함)을 따라 그림자가 생기고, 꽃잎이 차는 애니메이션도 그대로 따라간다.
+    SVG 필터(FeDropShadow)는 쓰지 않는다: Android의 react-native-svg는 필터 영역을 viewBox 배율 없이 계산해서
+    꽃잎 그림자가 잘려 나가고, 흐림도 훨씬 약하게 그린다.
+    (Android는 12 이상에서만 그림자가 보인다. 그보다 낮으면 그림자 없이 그린다.)
+  */
+  const shadowScale = size / VIEWBOX;
+  const shadowStyle: ViewStyle =
+    Platform.OS === "web"
+      ? ({
+          filter: `drop-shadow(0px ${SHADOW.dy * shadowScale}px ${SHADOW.stdDeviation * shadowScale}px rgba(140, 107, 92, ${SHADOW.opacity}))`,
+        } as ViewStyle)
+      : {
+          filter: [
+            {
+              dropShadow: {
+                offsetX: 0,
+                offsetY: SHADOW.dy * shadowScale,
+                standardDeviation: SHADOW.stdDeviation * shadowScale,
+                color: `rgba(140, 107, 92, ${SHADOW.opacity})`,
+              },
+            },
+          ],
+        };
 
   return (
     <Pressable
@@ -109,62 +126,50 @@ function PearBlossomClicker({
       style={{ width: size, height: size }}
     >
       {/*
-        쌓는 순서(아래 → 위): 꽃잎 그림자 5장 → 가운데 그림자 → 꽃잎 5장 → 가운데.
-        그림자를 전부 먼저 깔아야 꽃잎끼리, 가운데가 꽃잎에 그림자를 드리우지 않는다(Figma처럼 꽃 전체에 그림자 하나).
+        쌓는 순서(아래 → 위): 꽃잎 5장 → 가운데.
         꽃잎·가운데 SVG는 처음 한 번만 그리고, 꽃잎이 차는 애니메이션은 View 위치만 바꾼다(Petal.tsx).
-        꽃잎 그림자는 찬 만큼 잘린 모양에 씌워서 차오르는 끝에도 그림자가 진다(PetalShadow.tsx).
       */}
       <Animated.View
         pointerEvents="none"
         style={[{ width: size, height: size }, pressStyle]}
       >
-        {PETAL_INDEXES.map((index) => (
-          <PetalShadow
-            key={`shadow${index}`}
-            index={index}
-            fill={petalFill(clamp01(progress), index)}
-            size={size}
-            idPrefix={idPrefix}
-          />
-        ))}
-        <View style={centerPosition}>
-          <Svg {...centerSvg}>
-            <Defs>
-              <Filter
-                id={shadowFilterId}
-                filterUnits="userSpaceOnUse"
-                x={-SHADOW_PAD}
-                y={-SHADOW_PAD}
-                width={VIEWBOX + SHADOW_PAD * 2}
-                height={VIEWBOX + SHADOW_PAD * 2}
-              >
-                <FeDropShadow
-                  dx={0}
-                  dy={SHADOW.dy}
-                  stdDeviation={SHADOW.stdDeviation}
-                  floodColor={SHADOW.color}
-                  floodOpacity={SHADOW.opacity}
-                />
-              </Filter>
-            </Defs>
-            <G filter={`url(#${shadowFilterId})`}>
-              <Center idPrefix={`${idPrefix}s`} />
-            </G>
-          </Svg>
-        </View>
-        {PETAL_INDEXES.map((index) => (
-          <PetalLayer
-            key={`fill${index}`}
-            index={index}
-            progress={animatedProgress}
-            size={size}
-            idPrefix={idPrefix}
-          />
-        ))}
-        <View style={centerPosition}>
-          <Svg {...centerSvg}>
-            <Center idPrefix={idPrefix} />
-          </Svg>
+        {/* 그림자가 잘리지 않게, 그림자를 거는 View는 꽃보다 여백(padPx)만큼 크게 잡는다. */}
+        <View
+          style={[
+            {
+              position: "absolute",
+              left: -padPx,
+              top: -padPx,
+              width: size + padPx * 2,
+              height: size + padPx * 2,
+            },
+            shadowStyle,
+          ]}
+        >
+          <View
+            style={{
+              position: "absolute",
+              left: padPx,
+              top: padPx,
+              width: size,
+              height: size,
+            }}
+          >
+            {PETAL_INDEXES.map((index) => (
+              <PetalLayer
+                key={index}
+                index={index}
+                progress={animatedProgress}
+                size={size}
+                idPrefix={idPrefix}
+              />
+            ))}
+            <View style={centerPosition}>
+              <Svg {...centerSvg}>
+                <Center idPrefix={idPrefix} />
+              </Svg>
+            </View>
+          </View>
         </View>
       </Animated.View>
     </Pressable>
