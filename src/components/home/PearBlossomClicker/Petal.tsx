@@ -2,8 +2,6 @@ import { memo } from "react";
 import { View } from "react-native";
 import Svg, {
   Defs,
-  FeDropShadow,
-  Filter,
   G,
   LinearGradient,
   Path,
@@ -20,9 +18,7 @@ import {
   CENTER,
   PETAL,
   PETAL_ANGLE,
-  SHADOW,
   SHADOW_PAD,
-  clamp01,
   maskHeight,
   petalFill,
 } from "./geometry";
@@ -47,11 +43,6 @@ type PetalLayerProps = {
   progress: SharedValue<number>;
   /** 클리커 한 변(px) */
   size: number;
-  /**
-   * shadow: 그림자 깔개(꽃잎 + 그림자). 다 찬 꽃잎에만 보인다. fill: 그림자 없는 꽃잎(차오름).
-   * 꽃잎끼리 서로 그림자를 드리우지 않도록, 쓰는 쪽이 그림자 5장 → 꽃잎 5장 순서로 쌓는다.
-   */
-  layer: "shadow" | "fill";
   idPrefix: string;
 };
 
@@ -70,23 +61,16 @@ type PetalLayerProps = {
  *
  * 꽃잎 상자를 72° × index만큼 꽃 중심(상자 아래 가운데) 기준으로 돌려서, 화면에서는 늘 "뿌리 → 끝"으로 찬다.
  */
-function PetalLayer({
-  index,
-  progress,
-  size,
-  layer,
-  idPrefix,
-}: PetalLayerProps) {
+function PetalLayer({ index, progress, size, idPrefix }: PetalLayerProps) {
   const scale = size / 200;
   const width = BOX.width * scale;
   const height = BOX.height * scale;
-  const id = (name: string) => `${idPrefix}-${layer}${index}-${name}`;
+  const id = (name: string) => `${idPrefix}-fill${index}-${name}`;
 
-  // 가려 둘 높이(px) = 상자 높이 − 보일 높이. 다 차면 끝쪽 그림자 여백까지 드러낸다.
+  // 가려 둘 높이(px) = 상자 높이 − 보일 높이
   const hidden = useDerivedValue(() => {
     const fill = petalFill(progress.get(), index);
-    const tipPad = fill >= 1 ? SHADOW_PAD : 0;
-    return Math.max(height - (maskHeight(fill) + tipPad) * scale, 0);
+    return Math.max(height - maskHeight(fill) * scale, 0);
   });
   const windowStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: hidden.get() }],
@@ -94,16 +78,6 @@ function PetalLayer({
   const contentStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: -hidden.get() }],
   }));
-  // 그림자 깔개는 꽃잎이 다 찬 뒤에 나타난다(차는 중인 꽃잎을 자르면 그림자에 딱딱한 경계가 생겨서).
-  const shadowStyle = useAnimatedStyle(() => ({
-    opacity: clamp01((petalFill(progress.get(), index) - 0.9) / 0.1),
-  }));
-  const isShadow = layer === "shadow";
-
-  // 그림자는 꽃잎과 함께 돌아가므로, 화면에서 늘 아래로 지도록 방향을 반대로 돌려 둔다.
-  const angle = (PETAL_ANGLE * index * Math.PI) / 180;
-  const dx = SHADOW.dy * Math.sin(angle);
-  const dy = SHADOW.dy * Math.cos(angle);
 
   return (
     <View
@@ -119,12 +93,9 @@ function PetalLayer({
       }}
     >
       <Animated.View
-        style={[
-          { width, height, overflow: "hidden" },
-          isShadow ? shadowStyle : windowStyle,
-        ]}
+        style={[{ width, height, overflow: "hidden" }, windowStyle]}
       >
-        <Animated.View style={isShadow ? undefined : contentStyle}>
+        <Animated.View style={contentStyle}>
           <Svg
             width={width}
             height={height}
@@ -145,54 +116,25 @@ function PetalLayer({
                 <Stop offset={0.62} stopColor="#FFFDF1" />
                 <Stop offset={1} stopColor="#F4E9C8" />
               </LinearGradient>
-              {layer === "fill" && (
-                // 꽃잎 안쪽 광택
-                <RadialGradient
-                  id={id("inner")}
-                  cx={0}
-                  cy={0}
-                  r={1}
-                  gradientUnits="userSpaceOnUse"
-                  gradientTransform="translate(32.2397 27.9323) scale(48.7301 57.5614)"
-                >
-                  <Stop offset={0} stopColor="#FFFFFF" stopOpacity={0.68} />
-                  <Stop offset={0.62} stopColor="#FFFDF1" stopOpacity={0.15} />
-                  <Stop offset={1} stopColor="#F4E9C8" stopOpacity={0.36} />
-                </RadialGradient>
-              )}
-              {layer === "shadow" && (
-                // 그림자 영역을 상자 전체로 못 박는다(기본값은 그림 크기 기준이라 잘릴 수 있음).
-                <Filter
-                  id={id("shadow")}
-                  filterUnits="userSpaceOnUse"
-                  x={-SHADOW_PAD}
-                  y={-SHADOW_PAD}
-                  width={BOX.width}
-                  height={BOX.height}
-                >
-                  <FeDropShadow
-                    dx={dx}
-                    dy={dy}
-                    stdDeviation={SHADOW.stdDeviation}
-                    floodColor={SHADOW.color}
-                    floodOpacity={SHADOW.opacity}
-                  />
-                </Filter>
-              )}
+              {/* 꽃잎 안쪽 광택 */}
+              <RadialGradient
+                id={id("inner")}
+                cx={0}
+                cy={0}
+                r={1}
+                gradientUnits="userSpaceOnUse"
+                gradientTransform="translate(32.2397 27.9323) scale(48.7301 57.5614)"
+              >
+                <Stop offset={0} stopColor="#FFFFFF" stopOpacity={0.68} />
+                <Stop offset={0.62} stopColor="#FFFDF1" stopOpacity={0.15} />
+                <Stop offset={1} stopColor="#F4E9C8" stopOpacity={0.36} />
+              </RadialGradient>
             </Defs>
 
-            {layer === "shadow" ? (
-              <Path
-                d={PETAL_OUTER}
-                fill={`url(#${id("outer")})`}
-                filter={`url(#${id("shadow")})`}
-              />
-            ) : (
-              <G>
-                <Path d={PETAL_OUTER} fill={`url(#${id("outer")})`} />
-                <Path d={PETAL_INNER} fill={`url(#${id("inner")})`} />
-              </G>
-            )}
+            <G>
+              <Path d={PETAL_OUTER} fill={`url(#${id("outer")})`} />
+              <Path d={PETAL_INNER} fill={`url(#${id("inner")})`} />
+            </G>
           </Svg>
         </Animated.View>
       </Animated.View>

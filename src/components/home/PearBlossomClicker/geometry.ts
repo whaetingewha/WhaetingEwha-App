@@ -25,14 +25,23 @@ export const PETAL = {
 };
 
 /**
- * 클리커 그림자 (motion.ts shadows.clicker와 같은 값: #8C6B5C 18%, y 6, blur 18).
- * View의 boxShadow는 네모 그림자가 생겨서, SVG 필터로 꽃 모양 그대로 그린다. stdDeviation = blur ÷ 2
+ * 클리커 그림자 (motion.ts shadows.clicker와 같은 값: #8C6B5C 32%, y 6, blur 18).
+ * View의 boxShadow는 네모 그림자가 생겨서, 꽃 모양을 따라가는 drop-shadow 필터로 그린다(index.tsx). stdDeviation = blur ÷ 2
  */
 export const SHADOW = {
   dy: 6,
   stdDeviation: 9,
   color: "#8C6B5C",
-  opacity: 0.18,
+  opacity: 0.32,
+};
+/**
+ * 꽃잎 둘레에 바짝 붙는 가장자리 그림자. 방향이 없어서(dy 0) 위로 자라는 꽃잎 끝에도 보인다.
+ * 흰 배경 위 크림색 꽃잎의 윤곽을 살리는 용도.
+ */
+export const SHADOW_EDGE = {
+  dy: 0,
+  stdDeviation: 3,
+  opacity: 0.3,
 };
 /** 그림자가 잘리지 않게 그림 바깥으로 남겨 두는 여백(200 기준). 흐림 3σ(27) + 거리(6)보다 넉넉하게 */
 export const SHADOW_PAD = 36;
