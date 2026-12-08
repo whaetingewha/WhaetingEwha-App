@@ -13,7 +13,14 @@ import Animated, {
 import { duration, easing, spring } from "@/styles/theme";
 
 import Center from "./Center";
-import { PETAL_COUNT, SHADOW, SHADOW_PAD, VIEWBOX, clamp01 } from "./geometry";
+import {
+  PETAL_COUNT,
+  SHADOW,
+  SHADOW_EDGE,
+  SHADOW_PAD,
+  VIEWBOX,
+  clamp01,
+} from "./geometry";
 import PetalLayer from "./Petal";
 
 const PRESSED_SCALE = 0.94;
@@ -87,29 +94,35 @@ function PearBlossomClicker({
   } as const;
 
   /*
-    그림자: 꽃(꽃잎 + 가운데)을 담은 View 하나에 drop-shadow를 건다.
-    화면에 실제로 보이는 모양(차오른 만큼 잘린 꽃잎 포함)을 따라 그림자가 생기고, 꽃잎이 차는 애니메이션도 그대로 따라간다.
+    그림자: 꽃잎 5장을 담은 View 하나에 drop-shadow를 건다.
+    화면에 실제로 보이는 모양(차오른 만큼 잘린 꽃잎)을 따라 그림자가 생기고, 꽃잎이 차는 애니메이션도 그대로 따라간다.
+    - 가장자리 그림자(SHADOW_EDGE): 방향 없이 꽃잎 둘레에 바짝 붙는다. 위로 자라는 꽃잎의 끝에도 그림자가 보이게 한다.
+    - 바닥 그림자(SHADOW): 아래로 떨어지는 넓고 부드러운 그림자.
+    가운데(별·꽃술)는 그림자를 걸지 않는다. 꽃잎이 덜 찼을 때 그림자가 가운데에만 몰려 보여서 뺐다.
     SVG 필터(FeDropShadow)는 쓰지 않는다: Android의 react-native-svg는 필터 영역을 viewBox 배율 없이 계산해서
     꽃잎 그림자가 잘려 나가고, 흐림도 훨씬 약하게 그린다.
     (Android는 12 이상에서만 그림자가 보인다. 그보다 낮으면 그림자 없이 그린다.)
   */
   const shadowScale = size / VIEWBOX;
+  const shadowLayers = [SHADOW_EDGE, SHADOW].map((shadow) => ({
+    offsetY: shadow.dy * shadowScale,
+    standardDeviation: shadow.stdDeviation * shadowScale,
+    color: `rgba(140, 107, 92, ${shadow.opacity})`,
+  }));
   const shadowStyle: ViewStyle =
     Platform.OS === "web"
       ? ({
-          filter: `drop-shadow(0px ${SHADOW.dy * shadowScale}px ${SHADOW.stdDeviation * shadowScale}px rgba(140, 107, 92, ${SHADOW.opacity}))`,
+          filter: shadowLayers
+            .map(
+              (layer) =>
+                `drop-shadow(0px ${layer.offsetY}px ${layer.standardDeviation}px ${layer.color})`,
+            )
+            .join(" "),
         } as ViewStyle)
       : {
-          filter: [
-            {
-              dropShadow: {
-                offsetX: 0,
-                offsetY: SHADOW.dy * shadowScale,
-                standardDeviation: SHADOW.stdDeviation * shadowScale,
-                color: `rgba(140, 107, 92, ${SHADOW.opacity})`,
-              },
-            },
-          ],
+          filter: shadowLayers.map((layer) => ({
+            dropShadow: { offsetX: 0, ...layer },
+          })),
         };
 
   return (
@@ -126,7 +139,7 @@ function PearBlossomClicker({
       style={{ width: size, height: size }}
     >
       {/*
-        쌓는 순서(아래 → 위): 꽃잎 5장 → 가운데.
+        쌓는 순서(아래 → 위): 꽃잎 5장(그림자 있음) → 가운데(그림자 없음).
         꽃잎·가운데 SVG는 처음 한 번만 그리고, 꽃잎이 차는 애니메이션은 View 위치만 바꾼다(Petal.tsx).
       */}
       <Animated.View
@@ -164,12 +177,12 @@ function PearBlossomClicker({
                 idPrefix={idPrefix}
               />
             ))}
-            <View style={centerPosition}>
-              <Svg {...centerSvg}>
-                <Center idPrefix={idPrefix} />
-              </Svg>
-            </View>
           </View>
+        </View>
+        <View style={centerPosition}>
+          <Svg {...centerSvg}>
+            <Center idPrefix={idPrefix} />
+          </Svg>
         </View>
       </Animated.View>
     </Pressable>

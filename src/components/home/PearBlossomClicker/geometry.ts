@@ -34,6 +34,15 @@ export const SHADOW = {
   color: "#8C6B5C",
   opacity: 0.32,
 };
+/**
+ * 꽃잎 둘레에 바짝 붙는 가장자리 그림자. 방향이 없어서(dy 0) 위로 자라는 꽃잎 끝에도 보인다.
+ * 흰 배경 위 크림색 꽃잎의 윤곽을 살리는 용도.
+ */
+export const SHADOW_EDGE = {
+  dy: 0,
+  stdDeviation: 3,
+  opacity: 0.3,
+};
 /** 그림자가 잘리지 않게 그림 바깥으로 남겨 두는 여백(200 기준). 흐림 3σ(27) + 거리(6)보다 넉넉하게 */
 export const SHADOW_PAD = 36;
 
